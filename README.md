@@ -5,7 +5,7 @@ a listing, the app proposes structured fields, **a person reviews and confirms**
 is the record saved. Buyers can search confirmed listings and see price observations with
 their source and date.
 
-> Status: **Stage 1 (project foundation) complete.** Database, services, ASR, Telegram bot,
+> Status: **Stages 1-2 complete** (foundation and database). Services, ASR, Telegram bot,
 > Mini App and dashboard are built in later stages (see the roadmap).
 
 ## Principles
@@ -66,11 +66,13 @@ pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.o
 cp .env.example .env                 # then edit .env; never commit it
 python scripts/check_env.py          # verifies Python, packages, ffmpeg and config
 python -m pytest                     # runs the tests
+
+python -m db.seed --demo             # create data/gebeya.db with crops, markets and labelled demo data
 ```
 
 ## Roadmap
 
-1. Foundation (done) 2. Database 3. Text MVP 4. Speech recognition 5. Telegram bot + Mini App API
+1. Foundation (done) 2. Database (done) 3. Text MVP 4. Speech recognition 5. Telegram bot + Mini App API
 6. Mini App page 7. Streamlit dashboard 8. Testing and evaluation 9. Demo
 
 ## Data and models (licence table, to be completed as resources are used)
