@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 RUNTIME = web.AppKey("runtime", Runtime)
 TG_USER = web.RequestKey("tg_user", TelegramUser)
+DEV_INIT_DATA = web.AppKey("dev_init_data", str)  # set only by the local preview script
 MAX_JSON_BYTES = 16 * 1024
 PUBLIC_PATHS = {"/api/health"}
 ALLOWED_CORRECTION_TYPES = (str, int, float, type(None))
@@ -149,7 +150,10 @@ def query_key(request: web.Request, name: str) -> str | None:
 
 @routes.get("/api/health")
 async def health(request: web.Request) -> web.Response:
-    return web.json_response({"ok": True})
+    body: dict[str, Any] = {"ok": True}
+    if DEV_INIT_DATA in request.app:
+        body["dev_init_data"] = request.app[DEV_INIT_DATA]
+    return web.json_response(body)
 
 
 @routes.get("/api/me")

@@ -2,19 +2,30 @@
 <html lang="am">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ገበያ ድምፅ</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>ገበያ ድምፅ · Gebeya Voice</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/css/app.css">
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <style>
-    body { font-family: system-ui, "Noto Sans Ethiopic", sans-serif; margin: 0; padding: 1.5rem; line-height: 1.5; }
-    .ok { color: #166534; } .bad { color: #991b1b; }
-  </style>
 </head>
 <body>
-  <h1>ገበያ ድምፅ · Gebeya Voice</h1>
-  <p id="status">Checking connection…</p>
-  <p>The full Mini App screens are added in the next stage. This page only confirms that
-     the secure connection and sign-in work.</p>
-  <script src="/static/check.js"></script>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="logo" aria-hidden="true">ገ</span>
+        <div>
+          <h1>ገበያ ድምፅ <small>Gebeya Voice</small></h1>
+          <p id="subtitle" class="subtitle"></p>
+        </div>
+      </div>
+      <span class="pilot">Pilot</span>
+    </header>
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <main id="screen" tabindex="-1"></main>
+    <nav id="nav" class="bottom-nav" aria-label="Main"></nav>
+  </div>
+  <noscript>This app needs JavaScript. / ይህ መተግበሪያ ጃቫስክሪፕት ይፈልጋል።</noscript>
+  <script type="module" src="/static/js/main.js"></script>
 </body>
 </html>

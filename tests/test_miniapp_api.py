@@ -295,3 +295,26 @@ async def test_sql_injection_text_is_just_text(client):
     assert response.status == 201
     assert (await client.get("/api/listings?crop=maize%27%3B--", headers=headers)).status == 200
     assert (await client.get("/api/listings/mine", headers=headers)).status == 200
+
+
+async def test_health_never_exposes_sign_in_data_unless_the_preview_script_asks(client, tmp_path):
+    assert await (await client.get("/api/health")).json() == {"ok": True}
+    settings = make_settings(tmp_path / "preview")
+    with store.open_db(settings.database_path) as conn:
+        seed.seed_reference(conn)
+    preview = TestClient(TestServer(create_app(Runtime(settings), dev_init_data="signed-for-preview")))
+    await preview.start_server()
+    try:
+        assert (await (await preview.get("/api/health")).json())["dev_init_data"] == "signed-for-preview"
+        assert (await preview.get("/api/me")).status == 401  # the data itself must still verify
+    finally:
+        await preview.close()
+
+
+async def test_all_static_assets_load_with_script_mime_types(client):
+    page = await (await client.get("/")).text()
+    assert "/static/js/main.js" in page and "innerHTML" not in page
+    for path in ("/static/js/main.js", "/static/js/api.js", "/static/js/screens/review.js", "/static/css/app.css"):
+        response = await client.get(path)
+        assert response.status == 200, path
+    assert "javascript" in (await client.get("/static/js/main.js")).headers["Content-Type"]

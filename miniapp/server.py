@@ -8,7 +8,7 @@ from pathlib import Path
 from aiohttp import web
 
 from audio.preprocess import MAX_UPLOAD_BYTES
-from miniapp.api import RUNTIME, add_security_headers, auth_middleware, errors_middleware, routes
+from miniapp.api import DEV_INIT_DATA, RUNTIME, add_security_headers, auth_middleware, errors_middleware, routes
 from services.runtime import Runtime
 
 logger = logging.getLogger(__name__)
@@ -20,12 +20,15 @@ async def index(request: web.Request) -> web.StreamResponse:
     return web.FileResponse(STATIC_DIR / "index.html")
 
 
-def create_app(runtime: Runtime) -> web.Application:
+def create_app(runtime: Runtime, dev_init_data: str | None = None) -> web.Application:
+    """``dev_init_data`` is only for the local preview script; the real bot never passes it."""
     app = web.Application(
         middlewares=[errors_middleware, auth_middleware],
         client_max_size=MAX_UPLOAD_BYTES + 64 * 1024,
     )
     app[RUNTIME] = runtime
+    if dev_init_data:
+        app[DEV_INIT_DATA] = dev_init_data
     app.on_response_prepare.append(add_security_headers)
     app.add_routes(routes)
     app.router.add_get("/", index)
@@ -33,10 +36,10 @@ def create_app(runtime: Runtime) -> web.Application:
     return app
 
 
-async def start_server(runtime: Runtime) -> web.AppRunner:
+async def start_server(runtime: Runtime, dev_init_data: str | None = None) -> web.AppRunner:
     """Start serving and return the runner (call ``runner.cleanup()`` to stop)."""
     settings = runtime.settings
-    runner = web.AppRunner(create_app(runtime), access_log=None)
+    runner = web.AppRunner(create_app(runtime, dev_init_data), access_log=None)
     await runner.setup()
     site = web.TCPSite(runner, settings.miniapp_host, settings.miniapp_port)
     await site.start()
