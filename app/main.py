@@ -1,0 +1,71 @@
+"""Gebeya Voice dashboard (Streamlit).
+
+Run from the project folder:  streamlit run app/main.py
+It listens on this computer only (see .streamlit/config.toml).
+"""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+# `streamlit run app/main.py` puts app/ on sys.path, not the project root.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import streamlit as st  # noqa: E402
+
+from app.auth import password_ok  # noqa: E402
+from app.style import CSS  # noqa: E402
+from app.views import asr_eval, listings, overview, prices  # noqa: E402
+from config import load_settings  # noqa: E402
+from db import store  # noqa: E402
+
+PAGES = {
+    "Overview · አጠቃላይ": overview,
+    "Listings · ዝርዝሮች": listings,
+    "Market prices · ዋጋዎች": prices,
+    "Speech evaluation · ግምገማ": asr_eval,
+}
+
+
+SPEECH_PAGE = "Speech evaluation · ግምገማ"
+
+
+def _gate(settings) -> bool:
+    if not settings.dashboard_password:
+        return True
+    if st.session_state.get("authed"):
+        return True
+    st.title("ገበያ ድምፅ · Gebeya Voice")
+    entered = st.text_input("Dashboard password", type="password")
+    if entered:
+        if password_ok(entered, settings.dashboard_password):
+            st.session_state["authed"] = True
+            st.rerun()
+        else:
+            st.error("Wrong password.")
+    return False
+
+
+def main() -> None:
+    st.set_page_config(page_title="Gebeya Voice dashboard", page_icon="🌾", layout="wide")
+    st.markdown(CSS, unsafe_allow_html=True)
+    settings = load_settings()
+    if not _gate(settings):
+        return
+
+    st.sidebar.title("ገበያ ድምፅ")
+    st.sidebar.caption("Gebeya Voice · pilot dashboard")
+    page = st.sidebar.radio("Page", list(PAGES), label_visibility="collapsed")
+    st.sidebar.divider()
+    st.sidebar.caption(f"Database: `{settings.database_path.name}`")
+
+    with store.open_db(settings.database_path) as conn:
+        if page != SPEECH_PAGE and not store.list_crops(conn):
+            st.warning("The database has no crops or markets yet. "
+                       "Run `python -m db.seed --demo` in the project folder, then reload this page.")
+            return
+        PAGES[page].render(conn, settings)
+
+
+main()

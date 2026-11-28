@@ -5,8 +5,8 @@ a listing, the app proposes structured fields, **a person reviews and confirms**
 is the record saved. Buyers can search confirmed listings and see price observations with
 their source and date.
 
-> Status: **Stages 1-5 complete** (foundation, database, text MVP, speech recognition, Telegram bot
-> and Mini App API). The Mini App screens and the dashboard come in later stages (see the roadmap).
+> Status: **Stages 1-6 complete** (foundation, database, text MVP, speech recognition, Telegram bot,
+> Mini App screens and the Streamlit dashboard). Testing with real speakers and the demo come next.
 > To run the bot see [`docs/telegram_setup.md`](docs/telegram_setup.md).
 
 ## Principles
@@ -45,8 +45,8 @@ specify one). It reuses the same services and verifies Telegram `initData` on th
 | `audio/` | Convert audio to 16 kHz mono WAV and chunk it |
 | `asr/` | Speech recognition and field extraction |
 | `bot/` | Telegram bot (Aiogram): menu, selling, browsing, voice |
-| `miniapp/` | Mini App server: JSON API, Telegram sign-in check, static page |
-| `app/` | Streamlit dashboard |
+| `miniapp/` | Mini App server: JSON API, Telegram sign-in check, the screens (`static/`) |
+| `app/` | Streamlit dashboard (overview, listings, prices, speech evaluation) |
 | `eval/` | WER/CER evaluation |
 | `leyu/` | Access to the public Leyu datasets on Hugging Face (for evaluation) |
 | `tests/` | pytest tests |
@@ -90,6 +90,19 @@ review the proposed fields, correct them, confirm, then search for the listing a
 | `services/prices.py` | Price lookup with source, date and stale labelling; reviewed price entry for enumerators |
 | `services/display.py` | Bilingual wording shared by every frontend |
 
+### Dashboard (Stage 6)
+
+```bash
+streamlit run app/main.py            # opens on http://127.0.0.1:8743 (this computer only)
+```
+
+Pages: **Overview** (counts, draft-to-confirmation funnel), **Listings** (seller asking prices, demo
+labelled), **Market prices** (recorded observations with source and date, outdated ones labelled;
+record a new price, then confirm or reject it: nothing is shown to buyers until confirmed) and
+**Speech evaluation** (results from `eval/run_asr_eval`, with the caveat about what they measure).
+It reads the same database as the bot (`DATABASE_PATH`). Set `DASHBOARD_PASSWORD` in `.env` to
+require a password. It does not show Telegram IDs or transcripts.
+
 ### Speech recognition (Stage 4)
 
 `services/voice.py` turns a voice note into a draft: ffmpeg decode, chunk (`audio/preprocess.py`),
@@ -114,7 +127,7 @@ were written by an AI assistant and have not been verified by a native speaker.
 ## Roadmap
 
 1. Foundation (done) 2. Database (done) 3. Text MVP (done) 4. Speech recognition (done) 5. Telegram bot + Mini App API (done)
-6. Mini App page 7. Streamlit dashboard 8. Testing and evaluation 9. Demo
+6. Mini App screens + Streamlit dashboard (done) 7. Testing and evaluation 8. Demo
 
 ## Data and models (licence table, to be completed as resources are used)
 

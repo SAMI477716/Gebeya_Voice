@@ -54,8 +54,21 @@ cloudflared tunnel --url http://127.0.0.1:8742
 It prints an address like `https://something.trycloudflare.com`. Put it in `.env` as
 `MINIAPP_PUBLIC_URL=https://something.trycloudflare.com`, then restart `python -m bot`. The bot sets
 its menu button and `/app` to open it. The tunnel address changes each time it is restarted. The page
-for this stage only shows "Signed in as <your name>", which proves the secure connection and sign-in
-work. The full Mini App screens come in the next stage.
+has five screens: Sell (voice or text), Review and confirm, Find, Prices and My listings. Tap the
+menu button next to the message box, or send `/app`.
+
+### Look at the Mini App without Telegram
+
+To check the screens in a normal browser (no bot token needed), run:
+
+```bash
+python -m scripts.dev_miniapp --fake-voice     # then open http://127.0.0.1:8750
+```
+
+It uses a throwaway database and a made-up signed-in user, so nothing real is touched.
+`--fake-voice` replaces speech recognition with a fixed sentence so the voice flow can be tried
+without loading the model. This preview is for looking at the screens only: the real Telegram
+sign-in has to be tested with your bot.
 
 ## What to try
 
@@ -78,7 +91,7 @@ work. The full Mini App screens come in the next stage.
   `LOG_LEVEL=DEBUG` on a shared machine: the Telegram library then logs full updates.
 - Secrets (the bot token, the Hugging Face token) are removed from log output, including error traces.
 
-## Mini App API (for the next stage)
+## Mini App API
 
 Every call except `/api/health` needs the header `Authorization: tma <Telegram initData>`, which the
 server verifies with the bot token. Endpoints: `/api/me`, `/api/reference`, `POST /api/drafts`,

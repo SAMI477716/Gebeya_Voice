@@ -1,0 +1,16 @@
+[server]
+address = "127.0.0.1"
+port = 8743
+headless = true
+
+[client]
+toolbarMode = "minimal"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#1b4332"
+backgroundColor = "#fbf8f1"
+secondaryBackgroundColor = "#f0ebe0"
+textColor = "#1f2937"

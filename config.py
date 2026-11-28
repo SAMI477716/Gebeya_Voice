@@ -65,6 +65,7 @@ class Settings:
     telegram_bot_token: str | None = field(default=None, repr=False)
     hf_token: str | None = field(default=None, repr=False)
     leyu_api_key: str | None = field(default=None, repr=False)
+    dashboard_password: str | None = field(default=None, repr=False)
     asr_model_id: str = DEFAULT_ASR_MODEL_ID
     asr_dtype: str = DEFAULT_ASR_DTYPE
     database_path: Path = PROJECT_ROOT / DEFAULT_DATABASE_PATH
@@ -77,7 +78,7 @@ class Settings:
 
     def secrets(self) -> list[str]:
         """Secret values that must be redacted from logs."""
-        return [s for s in (self.telegram_bot_token, self.hf_token, self.leyu_api_key) if s]
+        return [s for s in (self.telegram_bot_token, self.hf_token, self.leyu_api_key, self.dashboard_password) if s]
 
     def describe(self) -> dict[str, str]:
         """Human-readable summary that never reveals secret values."""
@@ -85,6 +86,7 @@ class Settings:
             "telegram_bot_token": mask_secret(self.telegram_bot_token),
             "hf_token": mask_secret(self.hf_token),
             "leyu_api_key": mask_secret(self.leyu_api_key),
+            "dashboard_password": mask_secret(self.dashboard_password),
             "asr_model_id": self.asr_model_id,
             "asr_dtype": self.asr_dtype,
             "database_path": str(self.database_path),
@@ -132,6 +134,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         telegram_bot_token=_clean(os.getenv("TELEGRAM_BOT_TOKEN")),
         hf_token=_clean(os.getenv("HF_TOKEN")),
         leyu_api_key=_clean(os.getenv("LEYU_API_KEY")),
+        dashboard_password=_clean(os.getenv("DASHBOARD_PASSWORD")),
         asr_model_id=_clean(os.getenv("ASR_MODEL_ID")) or DEFAULT_ASR_MODEL_ID,
         asr_dtype=asr_dtype,
         database_path=db_path,
