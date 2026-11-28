@@ -5,7 +5,7 @@ a listing, the app proposes structured fields, **a person reviews and confirms**
 is the record saved. Buyers can search confirmed listings and see price observations with
 their source and date.
 
-> Status: **Stages 1-3 complete** (foundation, database, text-based MVP). Speech recognition,
+> Status: **Stages 1-4 complete** (foundation, database, text MVP, speech recognition).
 > Telegram bot, Mini App and dashboard are built in later stages (see the roadmap).
 
 ## Principles
@@ -47,7 +47,7 @@ specify one). It reuses the same services and verifies Telegram `initData` on th
 | `miniapp/` | Mini App server and static page |
 | `app/` | Streamlit dashboard |
 | `eval/` | WER/CER evaluation |
-| `leyu/` | Optional Leyu / Hugging Face dataset access |
+| `leyu/` | Access to the public Leyu datasets on Hugging Face (for evaluation) |
 | `tests/` | pytest tests |
 | `docs/` | Source-of-truth project documents |
 | `scripts/check_env.py` | Environment check |
@@ -89,21 +89,39 @@ review the proposed fields, correct them, confirm, then search for the listing a
 | `services/prices.py` | Price lookup with source, date and stale labelling; reviewed price entry for enumerators |
 | `services/display.py` | Bilingual wording shared by every frontend |
 
+### Speech recognition (Stage 4)
+
+`services/voice.py` turns a voice note into a draft: ffmpeg decode, chunk (`audio/preprocess.py`),
+transcribe (`asr/transcribe.py`), then the same draft, review and confirm path as typed text.
+Audio is processed in memory, is not stored and is never sent to a third-party service; only the
+transcript is kept in the draft.
+
+```bash
+# Benchmark a model on unseen Leyu clips (downloads about 170 MB per dialect and the model)
+python -m eval.run_asr_eval --model BuzzASR/amharic --per-dialect 10 --max-clips 15 --dtype bfloat16
+python -m eval.review_sheet data/eval/<result>.json    # sheet for a fluent Amharic reviewer
+```
+
+Results and limits are in [`docs/asr_evaluation.md`](docs/asr_evaluation.md). In short: the
+small default model scored about 86% WER on unseen speech, BuzzASR about 53% (24% CER). Set
+`ASR_MODEL_ID=BuzzASR/amharic` and `ASR_DTYPE=bfloat16` in `.env` to use it (about 4 GB of RAM).
+Neither has been tested on short market-style sentences yet.
+
 **Needs a fluent Amharic reviewer:** the number words, unit spellings and every Amharic message
 were written by an AI assistant and have not been verified by a native speaker.
 
 ## Roadmap
 
-1. Foundation (done) 2. Database (done) 3. Text MVP (done) 4. Speech recognition 5. Telegram bot + Mini App API
+1. Foundation (done) 2. Database (done) 3. Text MVP (done) 4. Speech recognition (done) 5. Telegram bot + Mini App API
 6. Mini App page 7. Streamlit dashboard 8. Testing and evaluation 9. Demo
 
 ## Data and models (licence table, to be completed as resources are used)
 
 | Resource | Source | Licence | Use |
 |---|---|---|---|
-| Leyu Amharic datasets | huggingface.co/leyu-amharic | CC BY 4.0 (check each card) | ASR evaluation; credit to Leyu |
-| chappM/whisper-amharic-small-v2 | Hugging Face | OpenRAIL | ASR candidate |
-| BuzzASR/amharic | Hugging Face | MIT | ASR candidate |
+| Leyu Amharic datasets | huggingface.co/leyu-amharic | CC BY 4.0 | ASR evaluation only; credit to Leyu |
+| chappM/whisper-amharic-small-v2 | Hugging Face | OpenRAIL | Evaluated; too inaccurate (about 86% WER) |
+| BuzzASR/amharic | Hugging Face | MIT | Evaluated; recommended voice model (about 53% WER) |
 
 Datasets and model weights are downloaded at runtime and are never committed.
 
