@@ -6,7 +6,7 @@ from config import ConfigError, load_settings, mask_secret
 from logging_config import REDACTED, RedactingFilter
 
 ENV_VARS = [
-    "TELEGRAM_BOT_TOKEN", "HF_TOKEN", "LEYU_API_KEY", "ASR_MODEL_ID", "DATABASE_PATH",
+    "TELEGRAM_BOT_TOKEN", "HF_TOKEN", "LEYU_API_KEY", "ASR_MODEL_ID", "ASR_DTYPE", "DATABASE_PATH",
     "MINIAPP_PUBLIC_URL", "MINIAPP_HOST", "MINIAPP_PORT", "DEMO_ALLOWED_TELEGRAM_IDS",
     "PRICE_STALE_AFTER_DAYS", "LOG_LEVEL",
 ]
@@ -75,3 +75,11 @@ def test_log_filter_redacts_token_shapes():
     record = logging.LogRecord("t", logging.INFO, "x", 1, msg, (), None)
     RedactingFilter().filter(record)
     assert "AAAA" not in record.getMessage() and "hf_b" not in record.getMessage()
+
+
+def test_asr_dtype_is_validated(monkeypatch):
+    monkeypatch.setenv("ASR_DTYPE", "BFloat16")
+    assert load_settings().asr_dtype == "bfloat16"
+    monkeypatch.setenv("ASR_DTYPE", "int4")
+    with pytest.raises(ConfigError):
+        load_settings()

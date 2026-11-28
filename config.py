@@ -65,6 +65,7 @@ class Settings:
     hf_token: str | None = field(default=None, repr=False)
     leyu_api_key: str | None = field(default=None, repr=False)
     asr_model_id: str = DEFAULT_ASR_MODEL_ID
+    asr_dtype: str | None = None
     database_path: Path = PROJECT_ROOT / DEFAULT_DATABASE_PATH
     miniapp_public_url: str | None = None
     miniapp_host: str = DEFAULT_MINIAPP_HOST
@@ -84,6 +85,7 @@ class Settings:
             "hf_token": mask_secret(self.hf_token),
             "leyu_api_key": mask_secret(self.leyu_api_key),
             "asr_model_id": self.asr_model_id,
+            "asr_dtype": self.asr_dtype or "float32 (default)",
             "database_path": str(self.database_path),
             "miniapp_public_url": self.miniapp_public_url or "<not set>",
             "miniapp_bind": f"{self.miniapp_host}:{self.miniapp_port}",
@@ -121,11 +123,16 @@ def load_settings(env_file: Path | None = None) -> Settings:
     if public_url and not public_url.startswith("https://"):
         raise ConfigError("MINIAPP_PUBLIC_URL must start with https:// (Telegram requires HTTPS)")
 
+    asr_dtype = (_clean(os.getenv("ASR_DTYPE")) or "").lower() or None
+    if asr_dtype not in (None, "float32", "bfloat16"):
+        raise ConfigError("ASR_DTYPE must be float32 or bfloat16")
+
     return Settings(
         telegram_bot_token=_clean(os.getenv("TELEGRAM_BOT_TOKEN")),
         hf_token=_clean(os.getenv("HF_TOKEN")),
         leyu_api_key=_clean(os.getenv("LEYU_API_KEY")),
         asr_model_id=_clean(os.getenv("ASR_MODEL_ID")) or DEFAULT_ASR_MODEL_ID,
+        asr_dtype=asr_dtype,
         database_path=db_path,
         miniapp_public_url=public_url,
         miniapp_host=_clean(os.getenv("MINIAPP_HOST")) or DEFAULT_MINIAPP_HOST,
