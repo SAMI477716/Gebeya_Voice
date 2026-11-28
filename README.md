@@ -35,6 +35,53 @@ Telegram bot (Aiogram 3)   Telegram Mini App (aiohttp + static page)   Streamlit
 The Mini App was added to the original design by the project owner (the TRD did not
 specify one). It reuses the same services and verifies Telegram `initData` on the server.
 
+## Technology at a glance
+
+There is no separate website. It is a Telegram bot plus a small web page that opens inside
+Telegram, served by one Python program.
+
+**Frontend (what users see)**
+
+| Part | Technology |
+|---|---|
+| Telegram bot | Aiogram 3 (menus, buttons, voice messages), Amharic first with English alongside |
+| Mini App | Plain HTML, CSS and JavaScript (no framework, no external libraries). Five screens: Sell, Review and confirm, Find, Prices, My listings. Voice is recorded with the browser's `MediaRecorder` |
+| Operator dashboard | Streamlit. Runs on this computer only (port 8743) |
+
+**Backend (what does the work)**
+
+| Part | Technology |
+|---|---|
+| Language | Python 3.11 to 3.13 |
+| Mini App server and JSON API | aiohttp. Every request is checked against Telegram's signature (`initData`) |
+| Business rules | `services/`, shared by the bot, the Mini App and the dashboard, so the rules are identical everywhere. A listing is only created after the seller confirms |
+| Database | SQLite, one file (`data/gebeya.db`) |
+| Audio | ffmpeg (bundled through `imageio-ffmpeg`) converts recordings to 16 kHz mono before recognition |
+
+**Speech recognition and field extraction**
+
+- **Speech model:** [`BuzzASR/amharic`](https://huggingface.co/BuzzASR/amharic) (MIT licence), a Whisper-based
+  Amharic model. It runs on the CPU in bfloat16 and needs about 4 GB of RAM (about 6.4 GB while loading).
+  It scored about **53% word error rate** on unseen test audio, so output is always only a proposal that a
+  person must confirm. `chappM/whisper-amharic-small-v2` was also tested (about 86% WER) and rejected.
+- **Field extraction (crop, quantity, unit, market, price, date):** not an AI model. It is rule-based code
+  with Amharic number words, unit names and spelling folding. It is predictable and never invents a missing value.
+- **No chat or language model** is used in the running app.
+
+**Data**
+
+- **Leyu Amharic speech datasets** (huggingface.co/leyu-amharic, CC BY 4.0) are used **only to measure speech
+  recognition accuracy** (15 to 50 clips from five dialects). Nothing is trained on them and no audio is stored.
+- **Demo listings and prices** (teff, maize, onion and coffee in five markets) and the crop and market spellings
+  are illustrative, written by the AI assistant, labelled DEMO and not real prices. A native speaker should check them.
+
+**Where it runs**
+
+Nothing is deployed to a hosting service yet. For the demo it runs as a background process on a Cursor cloud
+machine (or on your own computer). The bot connects out to Telegram, so it needs no public address. The Mini App
+needs HTTPS, so a free Cloudflare quick tunnel (`cloudflared`) exposes it. Quick-tunnel addresses are random and
+change whenever the tunnel is restarted, so they are for demos only. See [Deploying publicly](#deploying-publicly).
+
 ## Project layout
 
 | Path | Purpose |
@@ -52,6 +99,40 @@ specify one). It reuses the same services and verifies Telegram `initData` on th
 | `tests/` | pytest tests |
 | `docs/` | Source-of-truth project documents |
 | `scripts/check_env.py` | Environment check |
+
+## Getting the code on your computer
+
+The repository is private and hosted on Cursor's Origin: https://cursor.com/codebase/biniyamfisseha/gebeya-voice
+(visibility can be changed in settings on that page). Clone it with the Origin CLI
+([docs](https://cursor.com/docs/origin/cli)). Use the command that matches your system.
+
+**Windows (PowerShell, not WSL).** The `sh` installer does not work in PowerShell; use this one:
+
+```powershell
+irm https://downloads.cursor.com/origin/install.ps1 | iex
+# close the terminal and open a new one, then:
+origin --version
+origin auth login        # opens a browser; sign in with your Cursor account
+cd "C:\path\to\where\you\keep\projects"
+origin repo clone biniyamfisseha/gebeya-voice
+```
+
+**macOS, Linux, or Windows with WSL:**
+
+```bash
+curl -fsSL https://downloads.cursor.com/origin/install.sh | sh
+origin auth login        # also sets up git credentials
+origin repo clone biniyamfisseha/gebeya-voice
+```
+
+If `origin` is not found after installing on macOS/Linux/WSL, put `~/.local/bin` on your PATH:
+
+```bash
+echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc    # zsh: use ~/.zshrc
+source ~/.bashrc
+```
+
+Then open the new `gebeya-voice` folder in Cursor (File, Open Folder) and use its terminal (Ctrl+`).
 
 ## Setup
 
@@ -71,6 +152,31 @@ python -m pytest                     # runs the tests
 python -m db.seed --demo             # create data/gebeya.db with crops, markets and labelled demo data
 python -m scripts.text_cli --demo    # try the text workflow in the terminal (no Telegram needed)
 ```
+
+**Windows PowerShell equivalents** for the first lines above:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1           # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+copy .env.example .env
+```
+
+Put your Telegram bot token (from @BotFather) in `.env` as `TELEGRAM_BOT_TOKEN` and a Hugging Face token as
+`HF_TOKEN`. `.env` is git-ignored: never commit it, and never paste tokens into chat, issues or code. If a token
+is ever exposed, revoke it (`/revoke` in @BotFather; Settings, Access Tokens on huggingface.co).
+
+### Running the Telegram bot and Mini App
+
+```bash
+python -m db.seed --demo     # first time only
+python -m bot                # bot (long polling) and the Mini App server on 127.0.0.1:8742
+```
+
+For the Mini App button to work, start a tunnel (`cloudflared tunnel --url http://127.0.0.1:8742`), set
+`MINIAPP_PUBLIC_URL` in `.env` to the printed `https://...` address and restart the bot. Telegram buttons remember the
+address they were created with, so after the address changes send `/app` again and tap the new button (the menu
+button may need the chat to be reopened). Restrict who can submit with `DEMO_ALLOWED_TELEGRAM_IDS`. The first voice
+message is slow while the speech model loads. Full steps: [`docs/telegram_setup.md`](docs/telegram_setup.md).
 
 ### Trying the text workflow
 
@@ -123,6 +229,24 @@ been tested on short market-style sentences yet.
 
 **Needs a fluent Amharic reviewer:** the number words, unit spellings and every Amharic message
 were written by an AI assistant and have not been verified by a native speaker.
+
+## Deploying publicly
+
+Any public host must provide: a process that keeps running (the bot waits for Telegram all day), about 6 to 8 GB of
+RAM for the speech model, a **persistent disk** (the database is a file, so without one, listings vanish on restart),
+a **fixed HTTPS address** for the Mini App, and secrets as environment variables.
+
+| Option | Good | Bad |
+|---|---|---|
+| **Small VPS with 8 GB RAM** (Hetzner, DigitalOcean, Contabo, Oracle Cloud free tier) with Docker or systemd and Caddy for HTTPS. **Recommended** beyond a demo | Full control, stable address, persistent disk, cheapest for 8 GB | You manage the server; some providers need card verification |
+| **Container platform** (Railway, Render, Fly.io) | Handles HTTPS and restarts | A persistent disk and 8 GB RAM cost more; most deploy from GitHub, so the repo would need mirroring there |
+| **Hugging Face Spaces (Docker)** | Free CPU tier with plenty of RAM, stable `hf.space` address, good for a hackathon demo | Free Spaces sleep when idle and lose the disk on restart unless storage is paid for |
+| **Your own computer** with a Cloudflare named tunnel | Free | Only works while the computer is on and online |
+| **Vercel, Netlify, other serverless hosts** | | **Not suitable:** they run short functions, not an always-on bot with a model and a local database |
+
+Prices and free-tier terms change, so check each provider's current terms. Host the speech model yourself: do not
+send private user audio to a third-party speech service. Before going public also: turn on the submission allowlist,
+back up the SQLite file on a schedule, and use fresh tokens. A Dockerfile and a deployment guide are not written yet.
 
 ## Roadmap
 
