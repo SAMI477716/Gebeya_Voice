@@ -17,3 +17,7 @@ class ValidationError(ServiceError):
 
 class PermissionDenied(ServiceError):
     """The user is not allowed to do this."""
+
+
+class SubmissionNotAllowed(PermissionDenied):
+    """The user may browse but is not allowed to submit listings (demo allowlist)."""

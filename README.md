@@ -5,8 +5,9 @@ a listing, the app proposes structured fields, **a person reviews and confirms**
 is the record saved. Buyers can search confirmed listings and see price observations with
 their source and date.
 
-> Status: **Stages 1-4 complete** (foundation, database, text MVP, speech recognition).
-> Telegram bot, Mini App and dashboard are built in later stages (see the roadmap).
+> Status: **Stages 1-5 complete** (foundation, database, text MVP, speech recognition, Telegram bot
+> and Mini App API). The Mini App screens and the dashboard come in later stages (see the roadmap).
+> To run the bot see [`docs/telegram_setup.md`](docs/telegram_setup.md).
 
 ## Principles
 
@@ -43,8 +44,8 @@ specify one). It reuses the same services and verifies Telegram `initData` on th
 | `services/` | Business logic shared by all frontends |
 | `audio/` | Convert audio to 16 kHz mono WAV and chunk it |
 | `asr/` | Speech recognition and field extraction |
-| `bot/` | Telegram bot |
-| `miniapp/` | Mini App server and static page |
+| `bot/` | Telegram bot (Aiogram): menu, selling, browsing, voice |
+| `miniapp/` | Mini App server: JSON API, Telegram sign-in check, static page |
 | `app/` | Streamlit dashboard |
 | `eval/` | WER/CER evaluation |
 | `leyu/` | Access to the public Leyu datasets on Hugging Face (for evaluation) |
@@ -112,7 +113,7 @@ were written by an AI assistant and have not been verified by a native speaker.
 
 ## Roadmap
 
-1. Foundation (done) 2. Database (done) 3. Text MVP (done) 4. Speech recognition (done) 5. Telegram bot + Mini App API
+1. Foundation (done) 2. Database (done) 3. Text MVP (done) 4. Speech recognition (done) 5. Telegram bot + Mini App API (done)
 6. Mini App page 7. Streamlit dashboard 8. Testing and evaluation 9. Demo
 
 ## Data and models (licence table, to be completed as resources are used)

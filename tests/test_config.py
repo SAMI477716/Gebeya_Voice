@@ -83,3 +83,24 @@ def test_asr_dtype_is_validated(monkeypatch):
     monkeypatch.setenv("ASR_DTYPE", "int4")
     with pytest.raises(ConfigError):
         load_settings()
+
+
+def test_tracebacks_are_redacted_too():
+    import io
+    import logging
+
+    from logging_config import RedactingFormatter
+
+    secret = "123456789:ABCdefGHIjklMNOpqrSTUvwxYZ0123456789"
+    stream = io.StringIO()
+    handler = logging.StreamHandler(stream)
+    handler.setFormatter(RedactingFormatter("%(message)s", [secret]))
+    logger = logging.getLogger("redaction-test")
+    logger.addHandler(handler)
+    logger.propagate = False
+    try:
+        raise RuntimeError(f"GET https://api.telegram.org/bot{secret}/getMe failed")
+    except RuntimeError:
+        logger.exception("network problem")
+    assert secret not in stream.getvalue() and REDACTED in stream.getvalue()
+    assert "network problem" in stream.getvalue()

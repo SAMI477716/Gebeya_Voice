@@ -27,7 +27,7 @@ from asr.extract_fields import (
 from db import store
 from db.models import CHANNELS, UNITS, Draft, ListingView, NewListing, User
 from services.display import format_number, unit_am, unit_en
-from services.errors import PermissionDenied, ValidationError
+from services.errors import PermissionDenied, SubmissionNotAllowed, ValidationError
 from textnorm import clean_text
 
 logger = logging.getLogger(__name__)
@@ -50,10 +50,10 @@ def get_submitter(
     is a real farmer or merchant.
     """
     if allowed_ids and telegram_id not in allowed_ids:
-        raise PermissionDenied("Listing submission is limited to pre-authorised demo users.")
+        raise SubmissionNotAllowed("Listing submission is limited to pre-authorised demo users.")
     user = store.get_or_create_user(conn, telegram_id, display_name)
     if not user.is_allowed:
-        raise PermissionDenied("This account is not allowed to submit listings.")
+        raise SubmissionNotAllowed("This account is not allowed to submit listings.")
     return user
 
 
