@@ -1,0 +1,44 @@
+"""Build and run the Mini App web server (JSON API plus the static page)."""
+
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+
+from aiohttp import web
+
+from audio.preprocess import MAX_UPLOAD_BYTES
+from miniapp.api import RUNTIME, add_security_headers, auth_middleware, errors_middleware, routes
+from services.runtime import Runtime
+
+logger = logging.getLogger(__name__)
+
+STATIC_DIR = Path(__file__).resolve().parent / "static"
+
+
+async def index(request: web.Request) -> web.StreamResponse:
+    return web.FileResponse(STATIC_DIR / "index.html")
+
+
+def create_app(runtime: Runtime) -> web.Application:
+    app = web.Application(
+        middlewares=[errors_middleware, auth_middleware],
+        client_max_size=MAX_UPLOAD_BYTES + 64 * 1024,
+    )
+    app[RUNTIME] = runtime
+    app.on_response_prepare.append(add_security_headers)
+    app.add_routes(routes)
+    app.router.add_get("/", index)
+    app.router.add_static("/static/", STATIC_DIR, follow_symlinks=False, show_index=False)
+    return app
+
+
+async def start_server(runtime: Runtime) -> web.AppRunner:
+    """Start serving and return the runner (call ``runner.cleanup()`` to stop)."""
+    settings = runtime.settings
+    runner = web.AppRunner(create_app(runtime), access_log=None)
+    await runner.setup()
+    site = web.TCPSite(runner, settings.miniapp_host, settings.miniapp_port)
+    await site.start()
+    logger.info("Mini App server listening on %s:%s", settings.miniapp_host, settings.miniapp_port)
+    return runner

@@ -335,3 +335,11 @@ def test_invalid_price_proposals_are_rejected(conn, enumerator, overrides, bad_f
     with pytest.raises(ValidationError) as err:
         prices.propose_price_observation(conn, enumerator.id, **args)
     assert bad_field in err.value.problems
+
+
+def test_review_own_draft_refuses_other_users(conn, farmer):
+    other = drafts.get_submitter(conn, 7002, "Other")
+    review = drafts.create_draft(conn, farmer, "20 quintal maize Adama")
+    assert drafts.review_own_draft(conn, review.draft_id, farmer.id).draft_id == review.draft_id
+    with pytest.raises(PermissionDenied):
+        drafts.review_own_draft(conn, review.draft_id, other.id)

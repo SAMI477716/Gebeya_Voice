@@ -1,37 +1,11 @@
-import io
-
-import numpy as np
 import pytest
-import soundfile as sf
 
-from asr.transcribe import ASRError, TranscriptionResult
+from asr.transcribe import ASRError
 from db import seed, store
 from services import drafts, voice
 from services.voice import VoiceError
+from tests.helpers import FakeTranscriber, wav_bytes
 
-SR = 16_000
-
-
-def wav_bytes(seconds: float, amplitude: float = 0.3) -> bytes:
-    t = np.arange(int(seconds * SR)) / SR
-    samples = (amplitude * np.sin(2 * np.pi * 220 * t)).astype(np.float32)
-    buffer = io.BytesIO()
-    sf.write(buffer, samples, SR, format="WAV", subtype="PCM_16")
-    return buffer.getvalue()
-
-
-class FakeTranscriber:
-    model_id = "fake/model"
-
-    def __init__(self, text="", error=None):
-        self.text, self.error, self.calls = text, error, []
-
-    def transcribe(self, chunks):
-        self.calls.append(chunks)
-        if self.error:
-            raise self.error
-        return TranscriptionResult(self.text, (self.text,), self.model_id, None,
-                                   chunks[-1].end_s, 0.1)
 
 
 @pytest.fixture

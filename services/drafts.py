@@ -147,6 +147,11 @@ def review_draft(conn: sqlite3.Connection, draft_id: int) -> DraftReview:
     return _build_review(conn, store.get_draft(conn, draft_id))
 
 
+def review_own_draft(conn: sqlite3.Connection, draft_id: int, user_id: int) -> DraftReview:
+    """Like ``review_draft`` but refuses a draft that belongs to someone else."""
+    return _build_review(conn, _own_draft(conn, draft_id, user_id))
+
+
 # --------------------------------------------------------------------------- create
 
 
@@ -304,5 +309,5 @@ def confirm_draft(conn: sqlite3.Connection, draft_id: int, user_id: int) -> List
 
 __all__ = [
     "DraftReview", "ReviewField", "cancel_draft", "confirm_draft", "correct_draft",
-    "create_draft", "get_submitter", "review_draft",
+    "create_draft", "get_submitter", "review_draft", "review_own_draft",
 ]
