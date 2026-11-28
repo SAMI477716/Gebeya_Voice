@@ -1,0 +1,77 @@
+import logging
+
+import pytest
+
+from config import ConfigError, load_settings, mask_secret
+from logging_config import REDACTED, RedactingFilter
+
+ENV_VARS = [
+    "TELEGRAM_BOT_TOKEN", "HF_TOKEN", "LEYU_API_KEY", "ASR_MODEL_ID", "DATABASE_PATH",
+    "MINIAPP_PUBLIC_URL", "MINIAPP_HOST", "MINIAPP_PORT", "DEMO_ALLOWED_TELEGRAM_IDS",
+    "PRICE_STALE_AFTER_DAYS", "LOG_LEVEL",
+]
+
+
+@pytest.fixture(autouse=True)
+def clean_env(monkeypatch, tmp_path):
+    for name in ENV_VARS:
+        monkeypatch.delenv(name, raising=False)
+    return tmp_path / "missing.env"
+
+
+def test_defaults(clean_env):
+    s = load_settings(clean_env)
+    assert s.asr_model_id == "chappM/whisper-amharic-small-v2"
+    assert s.database_path.name == "gebeya.db"
+    assert s.miniapp_port == 8742
+    assert s.demo_allowed_telegram_ids == frozenset()
+    assert s.price_stale_after_days == 14
+
+
+def test_allowlist_and_values(monkeypatch, clean_env):
+    monkeypatch.setenv("DEMO_ALLOWED_TELEGRAM_IDS", "1, 2,3")
+    monkeypatch.setenv("MINIAPP_PUBLIC_URL", "https://example.test")
+    s = load_settings(clean_env)
+    assert s.demo_allowed_telegram_ids == frozenset({1, 2, 3})
+    assert s.miniapp_public_url == "https://example.test"
+
+
+@pytest.mark.parametrize(
+    "name,value",
+    [
+        ("MINIAPP_PORT", "abc"),
+        ("MINIAPP_PORT", "70000"),
+        ("DEMO_ALLOWED_TELEGRAM_IDS", "1,x"),
+        ("MINIAPP_PUBLIC_URL", "http://insecure.test"),
+        ("LOG_LEVEL", "LOUD"),
+        ("PRICE_STALE_AFTER_DAYS", "0"),
+    ],
+)
+def test_invalid_values_raise(monkeypatch, clean_env, name, value):
+    monkeypatch.setenv(name, value)
+    with pytest.raises(ConfigError):
+        load_settings(clean_env)
+
+
+def test_secrets_never_in_describe_or_repr(monkeypatch, clean_env):
+    secret = "hf_" + "a" * 30
+    monkeypatch.setenv("HF_TOKEN", secret)
+    s = load_settings(clean_env)
+    assert secret not in str(s.describe())
+    assert secret not in repr(s)
+    assert secret in s.secrets()
+    assert mask_secret(None) == "<not set>"
+
+
+def test_log_filter_redacts_secrets():
+    record = logging.LogRecord("t", logging.INFO, "x", 1, "token=%s", ("my-secret-value",), None)
+    RedactingFilter(["my-secret-value"]).filter(record)
+    assert "my-secret-value" not in record.getMessage()
+    assert REDACTED in record.getMessage()
+
+
+def test_log_filter_redacts_token_shapes():
+    msg = "bot 123456789:" + "A" * 35 + " and hf_" + "b" * 25
+    record = logging.LogRecord("t", logging.INFO, "x", 1, msg, (), None)
+    RedactingFilter().filter(record)
+    assert "AAAA" not in record.getMessage() and "hf_b" not in record.getMessage()

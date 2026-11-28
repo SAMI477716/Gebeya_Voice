@@ -1,0 +1,6 @@
+# Speech recognition stack (large downloads). Install after requirements.txt:
+#   pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.org/whl/cpu
+torch>=2.4
+transformers>=4.46
+accelerate>=1.0
+datasets>=3.0

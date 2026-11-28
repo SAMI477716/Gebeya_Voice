@@ -1,0 +1,1598 @@
+<!DOCTYPE html>
+<html lang="am">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>ገበያ ድምፅ | Gebeya Voice Prototype</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Ethiopic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1b4332',
+            'primary-light': '#2d6a4f',
+            'primary-dark': '#081c15',
+            sand: '#fcf9f4',
+            'sand-card': '#ffffff',
+            'sand-dark': '#f4efe6',
+            accent: '#d97706',
+            'accent-soft': '#fef3c7',
+            'status-confirmed': '#15803d',
+            'status-confirmed-bg': '#dcfce7',
+            'status-pending': '#b45309',
+            'status-pending-bg': '#fef3c7',
+            'status-stale': '#9a3412',
+            'status-stale-bg': '#ffedd5',
+          },
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', '"Noto Sans Ethiopic"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      background-color: #0b130e;
+      font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+    .material-symbols-outlined {
+      font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+    }
+    .material-symbols-outlined.fill-1 {
+      font-variation-settings: 'FILL' 1, 'wght' 500, 'GRAD' 0, 'opsz' 24;
+    }
+    /* Hide scrollbars but allow scrolling */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Waveform pulsing */
+    @keyframes soundwave {
+      0%, 100% { height: 6px; }
+      50% { height: 28px; }
+    }
+    .animate-wave-1 { animation: soundwave 1s ease-in-out infinite; }
+    .animate-wave-2 { animation: soundwave 0.8s ease-in-out infinite 0.2s; }
+    .animate-wave-3 { animation: soundwave 1.2s ease-in-out infinite 0.4s; }
+    .animate-wave-4 { animation: soundwave 0.7s ease-in-out infinite 0.1s; }
+    .animate-wave-5 { animation: soundwave 0.9s ease-in-out infinite 0.3s; }
+  </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-0 sm:p-4 text-slate-800 antialiased">
+
+  <!-- Mobile Device Shell Frame -->
+  <div id="app-container" class="relative w-full max-w-[412px] h-[100dvh] sm:h-[860px] bg-sand sm:rounded-[36px] shadow-2xl overflow-hidden flex flex-col border border-stone-200/60 sm:ring-8 sm:ring-black/20">
+    
+    <!-- Telegram Mini App Top Chrome -->
+    <header class="flex-none bg-white/90 backdrop-blur-md border-b border-stone-200/80 px-4 pt-3 pb-2.5 z-40 flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <button id="nav-back-btn" onclick="app.goBack()" class="hidden p-1.5 -ml-1 text-slate-700 hover:bg-stone-100 rounded-full transition active:scale-95" title="ተመለስ / Back">
+          <span class="material-symbols-outlined text-[22px]">arrow_back</span>
+        </button>
+        <div class="flex items-center gap-2">
+          <div class="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center border border-primary/20">
+            <span class="material-symbols-outlined text-sm">agriculture</span>
+          </div>
+          <div>
+            <div class="flex items-center gap-1.5">
+              <h1 class="text-xs font-bold text-slate-900 tracking-tight">ገበያ ድምፅ <span class="text-[10px] text-slate-500 font-normal">/ Gebeya Voice</span></h1>
+              <span class="px-1.5 py-0.2 text-[9px] font-semibold bg-emerald-100 text-emerald-800 rounded-full">Pilot</span>
+            </div>
+            <p id="header-subtitle" class="text-[10px] text-slate-500 font-medium">መነሻ / Home</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Telegram Close & Options mockup -->
+      <div class="flex items-center gap-1.5 bg-stone-100 px-2 py-1 rounded-full border border-stone-200/80 text-slate-600">
+        <button onclick="app.showToast('የቴሌግራም ሜኑ / Options')" class="hover:text-black">
+          <span class="material-symbols-outlined text-[16px]">more_horiz</span>
+        </button>
+        <div class="w-[1px] h-3 bg-stone-300"></div>
+        <button onclick="app.showToast('Telegram Mini App Mode')" class="hover:text-black">
+          <span class="material-symbols-outlined text-[16px]">cancel</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Pilot Live Notice Bar (dismissible/interactive) -->
+    <div id="pilot-banner" class="flex-none bg-emerald-50/90 border-b border-emerald-200/60 px-3.5 py-1.5 flex items-center justify-between text-[11px] text-emerald-900 z-30">
+      <div class="flex items-center gap-1.5 truncate">
+        <span class="material-symbols-outlined text-[15px] text-emerald-700">sensors</span>
+        <span class="font-medium truncate">የሙከራ አገልግሎት • Live Pilot Service (ኦሮሚያ & አዲስ አበባ)</span>
+      </div>
+      <button onclick="app.toggleSessionMode()" class="text-[10px] bg-white px-2 py-0.5 rounded border border-emerald-300 text-emerald-800 font-semibold active:scale-95 shadow-xs">
+        Debug
+      </button>
+    </div>
+
+    <!-- MAIN SCROLLABLE VIEWPORT -->
+    <main id="screen-container" class="flex-1 overflow-y-auto no-scrollbar relative p-4 space-y-4 pb-24">
+      
+      <!-- ================= 1. HOME SCREEN ================= -->
+      <section id="screen-home" class="screen-view space-y-4">
+        
+        <!-- Welcome Hero Banner -->
+        <div class="bg-gradient-to-br from-primary to-primary-light text-white p-5 rounded-2xl shadow-sm relative overflow-hidden">
+          <div class="absolute -right-6 -bottom-6 w-32 h-32 rounded-full bg-white/5 pointer-events-none"></div>
+          <span class="inline-block px-2 py-0.5 text-[10px] uppercase font-bold tracking-wider bg-white/15 text-white rounded-md mb-2">Amharic Voice Marketplace</span>
+          <h2 class="text-xl font-bold tracking-tight mb-1">እንኳን ደህና መጡ!</h2>
+          <p class="text-xs text-white/80 leading-relaxed mb-3">በቀላሉ በድምፅ ምርትዎን ይሽጡ ወይም የቅርብ ገበሬዎችን የዋጋ መረጃ ያግኙ።</p>
+          <div class="flex gap-2">
+            <button onclick="app.navigate('sell')" class="px-3.5 py-2 bg-white text-primary text-xs font-bold rounded-xl shadow hover:bg-stone-50 active:scale-95 transition flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-base">mic</span>
+              ምርት ይሽጡ / Sell
+            </button>
+            <button onclick="app.navigate('find')" class="px-3 py-2 bg-white/20 hover:bg-white/30 text-white text-xs font-semibold rounded-xl active:scale-95 transition flex items-center gap-1">
+              ምርት ፈልግ
+            </button>
+          </div>
+        </div>
+
+        <!-- 3 Quick Access Action Cards -->
+        <div class="space-y-2.5">
+          <!-- Card 1: Sell Produce -->
+          <div onclick="app.navigate('sell')" class="group bg-white p-4 rounded-2xl border border-stone-200/90 shadow-sm hover:border-primary/50 transition cursor-pointer active:scale-[0.99] flex items-center justify-between">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white transition">
+                <span class="material-symbols-outlined text-2xl">mic</span>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                  ምርት ሽጥ <span class="text-xs text-slate-500 font-normal">/ Sell Produce</span>
+                </h3>
+                <p class="text-[11px] text-slate-500">በአማርኛ ድምፅዎን በመቅዳት ምርትዎን ይመዝግቡ</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition">chevron_right</span>
+          </div>
+
+          <!-- Card 2: Find Products -->
+          <div onclick="app.navigate('find')" class="group bg-white p-4 rounded-2xl border border-stone-200/90 shadow-sm hover:border-primary/50 transition cursor-pointer active:scale-[0.99] flex items-center justify-between">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center group-hover:bg-emerald-700 group-hover:text-white transition">
+                <span class="material-symbols-outlined text-2xl">search</span>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                  ምርቶችን ፈልግ <span class="text-xs text-slate-500 font-normal">/ Find Products</span>
+                </h3>
+                <p class="text-[11px] text-slate-500">የተረጋገጡ የጤፍ፣ የበቆሎ እና የሽንኩርት ዝርዝሮች</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition">chevron_right</span>
+          </div>
+
+          <!-- Card 3: Market Prices -->
+          <div onclick="app.navigate('prices')" class="group bg-white p-4 rounded-2xl border border-stone-200/90 shadow-sm hover:border-primary/50 transition cursor-pointer active:scale-[0.99] flex items-center justify-between">
+            <div class="flex items-center gap-3.5">
+              <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center group-hover:bg-amber-700 group-hover:text-white transition">
+                <span class="material-symbols-outlined text-2xl">trending_up</span>
+              </div>
+              <div>
+                <h3 class="font-bold text-slate-900 text-sm flex items-center gap-1.5">
+                  የገበያ ዋጋዎች <span class="text-xs text-slate-500 font-normal">/ Market Prices</span>
+                </h3>
+                <p class="text-[11px] text-slate-500">ከኢትዮጵያ ምርት ገበያ (ECX) ወቅታዊ የዋጋ ዘገባ</p>
+              </div>
+            </div>
+            <span class="material-symbols-outlined text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition">chevron_right</span>
+          </div>
+        </div>
+
+        <!-- Pilot Highlights Mini Section -->
+        <div class="bg-sand-dark/60 p-3.5 rounded-2xl border border-stone-200/70">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold text-slate-800 flex items-center gap-1">
+              <span class="material-symbols-outlined text-sm text-primary">local_florist</span>
+              የዛሬ ዋና ዋጋዎች • Today's Sourced Reference
+            </h4>
+            <span class="text-[10px] text-slate-500 font-medium">ECX Oct 2024</span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-white p-2.5 rounded-xl border border-stone-200/80">
+              <span class="text-[11px] text-slate-500 block">ነጭ ጤፍ (White Teff)</span>
+              <span class="font-bold text-slate-900 text-sm">9,400 ብር</span>
+              <span class="text-[10px] text-slate-500"> / ኩንታል (አዳማ)</span>
+            </div>
+            <div class="bg-white p-2.5 rounded-xl border border-stone-200/80">
+              <span class="text-[11px] text-slate-500 block">ቀይ ሽንኩርት (Red Onion)</span>
+              <span class="font-bold text-slate-900 text-sm">4,100 ብር</span>
+              <span class="text-[10px] text-slate-500"> / ኩንታል (መቂ)</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- State Simulation Card for Demo Testers -->
+        <div class="bg-white p-3 rounded-xl border border-stone-200 text-xs text-slate-600 flex items-center justify-between">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-amber-500 text-base">rule_settings</span>
+            <span class="text-[11px] font-medium">የሞካሪ ሁነታ / Demo state switcher:</span>
+          </div>
+          <div class="flex gap-1.5">
+            <button onclick="app.setSessionState('normal')" id="btn-session-normal" class="px-2 py-1 rounded text-[10px] font-bold bg-primary text-white">ኖርማል</button>
+            <button onclick="app.setSessionState('invalid')" id="btn-session-invalid" class="px-2 py-1 rounded text-[10px] font-bold bg-stone-100 text-slate-600 hover:bg-stone-200">Invalid Session</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 2. SELL SCREEN ================= -->
+      <section id="screen-sell" class="screen-view hidden space-y-4">
+        
+        <!-- Toggle Tabs: Voice vs Text -->
+        <div class="bg-stone-200/80 p-1 rounded-xl flex items-center gap-1 text-xs font-semibold">
+          <button id="sell-tab-voice" onclick="app.setSellMode('voice')" class="flex-1 py-2 rounded-lg bg-primary text-white shadow-xs transition flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-base">mic</span>
+            በድምፅ / Voice
+          </button>
+          <button id="sell-tab-text" onclick="app.setSellMode('text')" class="flex-1 py-2 rounded-lg text-slate-700 hover:text-black transition flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-base">edit_note</span>
+            በጽሑፍ / Text
+          </button>
+        </div>
+
+        <!-- VOICE MODE CONTAINER -->
+        <div id="sell-voice-container" class="space-y-4">
+          
+          <!-- Voice Recording Card -->
+          <div class="bg-white p-6 rounded-3xl border border-stone-200/90 shadow-sm text-center flex flex-col items-center">
+            
+            <div class="w-full flex items-center justify-between mb-4">
+              <span class="text-[10px] font-semibold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200">
+                ቀላል የድምፅ መዝገብ
+              </span>
+              <span id="recording-timer" class="text-xs font-mono font-bold text-slate-500">00:00</span>
+            </div>
+
+            <!-- Big Mic Button with Active States -->
+            <div class="relative my-3">
+              <div id="mic-pulse-ring" class="hidden absolute -inset-3 rounded-full bg-emerald-500/20 animate-ping"></div>
+              <button id="btn-record" onclick="app.toggleRecord()" class="relative w-24 h-24 rounded-full bg-primary text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition">
+                <span id="mic-icon" class="material-symbols-outlined text-4xl">mic</span>
+              </button>
+            </div>
+
+            <!-- Status Label -->
+            <h3 id="record-status-title" class="font-bold text-slate-900 text-base mt-2">ለመናገር ይጫኑ / Tap to record</h3>
+            <p id="record-status-desc" class="text-xs text-slate-500 mt-1 max-w-[260px]">
+              ምርትዎን፣ መጠኑን፣ ቦታውን እና ዋጋውን በአማርኛ ይናገሩ።
+            </p>
+
+            <!-- Soundwave Visualization when recording/reviewing -->
+            <div id="soundwave-bar" class="hidden items-center justify-center gap-1.5 h-8 my-3">
+              <span class="w-1 bg-emerald-600 rounded-full animate-wave-1"></span>
+              <span class="w-1 bg-emerald-500 rounded-full animate-wave-2"></span>
+              <span class="w-1 bg-primary rounded-full animate-wave-3"></span>
+              <span class="w-1 bg-emerald-600 rounded-full animate-wave-4"></span>
+              <span class="w-1 bg-emerald-400 rounded-full animate-wave-5"></span>
+              <span class="w-1 bg-emerald-700 rounded-full animate-wave-2"></span>
+            </div>
+
+            <!-- Playback & Discard controls (appears when recorded) -->
+            <div id="recorded-actions" class="hidden flex items-center gap-3 mt-4 w-full justify-center">
+              <button onclick="app.playbackVoice()" id="btn-play-voice" class="px-4 py-2 bg-stone-100 text-slate-800 text-xs font-semibold rounded-xl hover:bg-stone-200 active:scale-95 flex items-center gap-1.5">
+                <span id="play-icon" class="material-symbols-outlined text-base">play_arrow</span>
+                <span id="play-text">ድምፁን ስማ / Play (0:14)</span>
+              </button>
+              <button onclick="app.discardRecording()" class="p-2 text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl active:scale-95" title="አጥፋ / Discard">
+                <span class="material-symbols-outlined text-base">delete</span>
+              </button>
+            </div>
+
+            <!-- Submit Recording CTA -->
+            <button id="btn-submit-voice" onclick="app.processVoiceListing()" class="hidden w-full mt-4 py-3 bg-primary text-white text-xs font-bold rounded-xl shadow-md hover:bg-primary-light active:scale-95 flex items-center justify-center gap-2">
+              <span class="material-symbols-outlined text-base">check_circle</span>
+              ይህንን ድምፅ ተጠቀም / Use This Voice Note
+            </button>
+
+            <!-- Example Helper Prompt Box -->
+            <div class="mt-4 p-3 bg-stone-50 rounded-xl border border-stone-200/80 text-left w-full">
+              <div class="flex items-center gap-1 text-[11px] font-bold text-slate-700 mb-1">
+                <span class="material-symbols-outlined text-amber-600 text-sm">lightbulb</span>
+                ምሳሌ / Example:
+              </div>
+              <p class="text-[11px] text-slate-600 italic">
+                "ነጭ ጤፍ 5 ኩንታል አዳማ ገበያ 9500 ብር"
+              </p>
+            </div>
+
+          </div>
+
+          <!-- Fallback & Error State Switchers for Testing -->
+          <div class="bg-white p-3.5 rounded-2xl border border-stone-200 space-y-2">
+            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wide block">የሙከራ አማራጮች / Demo state toggles:</span>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <button onclick="app.toggleMicDenied()" class="p-2 rounded-lg bg-stone-100 text-slate-700 hover:bg-stone-200 text-left flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm text-rose-500">mic_off</span>
+                <span>Mic Denied</span>
+              </button>
+              <button onclick="app.simulateProcessingError()" class="p-2 rounded-lg bg-stone-100 text-slate-700 hover:bg-stone-200 text-left flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm text-amber-500">error</span>
+                <span>Voice Error</span>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- TEXT INPUT MODE CONTAINER (Fallback when mic is denied or user chooses text) -->
+        <div id="sell-text-container" class="hidden space-y-4">
+          <div class="bg-white p-5 rounded-2xl border border-stone-200 space-y-3.5 shadow-sm">
+            <div class="border-b border-stone-100 pb-2">
+              <h3 class="text-sm font-bold text-slate-900">በጽሑፍ መመዝገቢያ / Text Listing</h3>
+              <p class="text-[11px] text-slate-500">ዝርዝሩን በመሙላት ወዲያውኑ ማረጋገጫ ገጽ ይሂዱ</p>
+            </div>
+
+            <div>
+              <label class="text-[11px] font-bold text-slate-700 block mb-1">ምርት / Crop or Product *</label>
+              <input id="input-crop" type="text" value="ነጭ ጤፍ (White Teff)" class="w-full text-xs p-2.5 rounded-xl border border-stone-300 focus:outline-primary bg-stone-50" placeholder="ምሳሌ፦ ጤፍ፣ በቆሎ፣ ሽንኩርት">
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="text-[11px] font-bold text-slate-700 block mb-1">መጠን / Quantity *</label>
+                <input id="input-qty" type="text" value="5" class="w-full text-xs p-2.5 rounded-xl border border-stone-300 focus:outline-primary bg-stone-50" placeholder="5">
+              </div>
+              <div>
+                <label class="text-[11px] font-bold text-slate-700 block mb-1">መለኪያ / Unit *</label>
+                <select id="input-unit" class="w-full text-xs p-2.5 rounded-xl border border-stone-300 focus:outline-primary bg-stone-50">
+                  <option value="ኩንታል / Quintals">ኩንታል (Quintal)</option>
+                  <option value="ኪሎ / Kg">ኪሎ (Kg)</option>
+                  <option value="ጆንያ / Sack">ጆንያ (Sack)</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-[11px] font-bold text-slate-700 block mb-1">ገበያ / Market Location *</label>
+              <input id="input-location" type="text" value="አዳማ ገበያ (Adama)" class="w-full text-xs p-2.5 rounded-xl border border-stone-300 focus:outline-primary bg-stone-50" placeholder="ምሳሌ፦ አዳማ፣ መቂ፣ ሻሸመኔ">
+            </div>
+
+            <div>
+              <label class="text-[11px] font-bold text-slate-700 block mb-1">የሚጠይቁት ዋጋ / Asking Price (አማራጭ/Optional)</label>
+              <input id="input-price" type="number" value="9500" class="w-full text-xs p-2.5 rounded-xl border border-stone-300 focus:outline-primary bg-stone-50" placeholder="ያልተወሰነ ከሆነ ክፍት ይተዉት">
+              <span class="text-[10px] text-slate-400 mt-1 block">ዋጋ ካልተወሰነ ክፍት ይተዉት። በገበያው ዋጋ ይገመገማል።</span>
+            </div>
+
+            <button onclick="app.submitTextListing()" class="w-full py-3 bg-primary text-white text-xs font-bold rounded-xl shadow hover:bg-primary-light active:scale-95 transition flex items-center justify-center gap-1.5">
+              <span class="material-symbols-outlined text-base">arrow_forward</span>
+              ወደ ማረጋገጫ ቀጥል / Review Listing
+            </button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 3. REVIEW SCREEN ================= -->
+      <section id="screen-review" class="screen-view hidden space-y-3.5">
+        
+        <!-- Voice Transcript extracted banner -->
+        <div class="bg-white p-4 rounded-2xl border border-stone-200 shadow-sm space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5 font-bold text-slate-900">
+              <span class="material-symbols-outlined text-primary text-base">graphic_eq</span>
+              <span>የድምፅ ጽሑፍ / Voice Transcript</span>
+            </div>
+            <button onclick="app.playbackVoice()" class="flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-200">
+              <span class="material-symbols-outlined text-xs">play_arrow</span>
+              <span>0:14</span>
+            </button>
+          </div>
+          <div class="p-2.5 bg-stone-50 rounded-xl border border-stone-200/80 text-xs italic text-slate-700">
+            <span id="review-transcript">"ነጭ ጤፍ 5 ኩንታል አዳማ ገበያ 9500 ብር..."</span>
+          </div>
+          <p class="text-[10px] text-slate-500 flex items-center gap-1">
+            <span class="material-symbols-outlined text-xs text-primary">auto_awesome</span>
+            ከድምፅዎ የተለዩ መረጃዎች ከታች ተቀምጠዋል። አስፈላጊ ከሆነ ያስተካክሉ።
+          </p>
+        </div>
+
+        <!-- Editable Extracted Fields -->
+        <div class="space-y-2.5">
+          
+          <!-- Field 1: Crop -->
+          <div class="bg-white p-3.5 rounded-xl border-l-4 border-l-emerald-600 border border-stone-200/90 shadow-2xs">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold text-slate-500 uppercase">ምርት / Product</span>
+              <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.2 rounded-full">✓ ተረጋግጧል / Confirmed</span>
+            </div>
+            <input id="rev-field-crop" type="text" value="ነጭ ጤፍ (White Teff)" class="w-full text-xs font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-primary focus:outline-none py-0.5">
+          </div>
+
+          <!-- Field 2: Quantity & Unit -->
+          <div class="bg-white p-3.5 rounded-xl border-l-4 border-l-emerald-600 border border-stone-200/90 shadow-2xs">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold text-slate-500 uppercase">ብዛት እና መለኪያ / Quantity & Unit</span>
+              <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.2 rounded-full">✓ ተረጋግጧል / Confirmed</span>
+            </div>
+            <input id="rev-field-qty" type="text" value="5 ኩንታል (5 Quintals)" class="w-full text-xs font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-primary focus:outline-none py-0.5">
+          </div>
+
+          <!-- Field 3: Location -->
+          <div class="bg-white p-3.5 rounded-xl border-l-4 border-l-emerald-600 border border-stone-200/90 shadow-2xs">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold text-slate-500 uppercase">ገበያ / Market Location</span>
+              <span class="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.2 rounded-full">✓ ተረጋግጧል / Confirmed</span>
+            </div>
+            <input id="rev-field-loc" type="text" value="አዳማ (Adama)" class="w-full text-xs font-bold text-slate-900 bg-transparent border-b border-transparent focus:border-primary focus:outline-none py-0.5">
+          </div>
+
+          <!-- Field 4: Optional Asking Price (highlighted if missing or uncertain) -->
+          <div id="rev-price-container" class="bg-white p-3.5 rounded-xl border-l-4 border-l-amber-500 border border-stone-200/90 shadow-2xs">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-[11px] font-bold text-slate-700 uppercase">የሚጠይቁት ዋጋ / Asking Price (አማራጭ)</span>
+              <span id="rev-price-badge" class="text-[10px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.2 rounded-full">ያልተረጋገጠ / Optional</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <input id="rev-field-price" type="number" value="9500" placeholder="ያልተወሰነ ከሆነ ክፍት ይተዉት" class="flex-1 text-xs font-bold text-slate-900 bg-stone-50 border border-stone-300 rounded-lg p-2 focus:outline-primary">
+              <span class="text-xs font-bold text-slate-500">ብር / ETB</span>
+            </div>
+            <span class="text-[10px] text-slate-400 mt-1 block">ያልተወሰነ ወይም እርግጠኛ ካልሆኑ ባዶውን መተው ይችላሉ።</span>
+          </div>
+
+        </div>
+
+        <!-- Required Confirmation Checkbox -->
+        <div class="bg-white p-3.5 rounded-xl border border-stone-200 shadow-2xs">
+          <label class="flex items-start gap-2.5 cursor-pointer">
+            <input id="chk-confirm-accurate" type="checkbox" onchange="app.checkReviewValidation()" class="mt-0.5 w-4 h-4 text-primary rounded border-stone-300 focus:ring-primary">
+            <span class="text-xs text-slate-700 leading-snug">
+              <strong>መረጃው ትክክል መሆኑን አረጋግጣለሁ</strong> / I confirm these listing details are accurate.
+            </span>
+          </label>
+        </div>
+
+        <!-- Submit & Save Listing Button -->
+        <button id="btn-save-listing" onclick="app.commitListing()" disabled class="w-full py-3.5 bg-stone-300 text-stone-500 text-xs font-bold rounded-xl shadow cursor-not-allowed transition flex items-center justify-center gap-1.5">
+          <span class="material-symbols-outlined text-base">check</span>
+          ዝርዝሩን አስቀምጥ / Confirm & Save Listing
+        </button>
+
+      </section>
+
+      <!-- ================= 4. SAVED CONFIRMATION SCREEN ================= -->
+      <section id="screen-saved" class="screen-view hidden space-y-5 text-center pt-4">
+        
+        <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-700 mx-auto flex items-center justify-center ring-8 ring-emerald-50">
+          <span class="material-symbols-outlined text-4xl">check_circle</span>
+        </div>
+
+        <div>
+          <h2 class="text-lg font-bold text-slate-900">ዝርዝርዎ ተቀምጧል!</h2>
+          <p class="text-xs text-slate-600 mt-0.5 font-medium">Your listing is saved successfully!</p>
+          <p class="text-[11px] text-slate-500 mt-2 max-w-[280px] mx-auto">
+            ገዢዎች አሁን ምርትዎን ማየትና በድምፅ መልእክት ሊያገኙዎት ይችላሉ።
+          </p>
+        </div>
+
+        <!-- Summary Receipt Card -->
+        <div class="bg-white p-4 rounded-2xl border border-stone-200/90 text-left shadow-sm space-y-2">
+          <div class="flex items-center justify-between border-b border-stone-100 pb-2">
+            <span class="text-xs font-bold text-slate-900" id="saved-summary-crop">ነጭ ጤፍ • White Teff</span>
+            <span class="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full">✓ ተረጋግጧል</span>
+          </div>
+          <div class="text-xs text-slate-600 grid grid-cols-2 gap-2 pt-1">
+            <div>
+              <span class="text-[10px] text-slate-400 block">መጠን / Quantity</span>
+              <span class="font-bold text-slate-800" id="saved-summary-qty">5 ኩንታል</span>
+            </div>
+            <div>
+              <span class="text-[10px] text-slate-400 block">ቦታ / Market</span>
+              <span class="font-bold text-slate-800" id="saved-summary-loc">አዳማ (Adama)</span>
+            </div>
+            <div class="col-span-2">
+              <span class="text-[10px] text-slate-400 block">ዋጋ / Asking Price</span>
+              <span class="font-bold text-primary text-sm" id="saved-summary-price">9,500 ብር / ኩንታል</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Direct Destination CTAs -->
+        <div class="space-y-2.5 pt-2">
+          <button onclick="app.navigate('my-listings')" class="w-full py-3 bg-primary text-white text-xs font-bold rounded-xl shadow hover:bg-primary-light active:scale-95 transition flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-base">inventory_2</span>
+            የእኔ ዝርዝሮች / Go to My Listings
+          </button>
+          <button onclick="app.navigate('home')" class="w-full py-2.5 bg-stone-100 text-slate-700 text-xs font-bold rounded-xl hover:bg-stone-200 active:scale-95 transition">
+            ወደ መነሻ ተመለስ / Back to Home
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ================= 5. FIND PRODUCTS SCREEN ================= -->
+      <section id="screen-find" class="screen-view hidden space-y-3.5">
+        
+        <!-- Search bar -->
+        <div class="relative">
+          <span class="material-symbols-outlined absolute left-3 top-2.5 text-slate-400 text-lg">search</span>
+          <input id="search-query" oninput="app.filterProducts()" type="text" placeholder="በምርት ወይም በገበያ ይፈልጉ... / Search teff, onion, market" class="w-full pl-9 pr-8 py-2.5 bg-white border border-stone-300 rounded-xl text-xs focus:outline-primary shadow-2xs">
+          <button onclick="document.getElementById('search-query').value=''; app.filterProducts();" class="absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600">
+            <span class="material-symbols-outlined text-sm">close</span>
+          </button>
+        </div>
+
+        <!-- Filter Chips -->
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 text-xs">
+          <button onclick="app.setCategoryFilter('all')" class="chip-filter px-3 py-1.5 rounded-full font-bold bg-primary text-white whitespace-nowrap" data-cat="all">ሁሉም / All</button>
+          <button onclick="app.setCategoryFilter('teff')" class="chip-filter px-3 py-1.5 rounded-full font-medium bg-stone-200 text-slate-700 hover:bg-stone-300 whitespace-nowrap" data-cat="teff">ጤፍ / Teff</button>
+          <button onclick="app.setCategoryFilter('maize')" class="chip-filter px-3 py-1.5 rounded-full font-medium bg-stone-200 text-slate-700 hover:bg-stone-300 whitespace-nowrap" data-cat="maize">በቆሎ / Maize</button>
+          <button onclick="app.setCategoryFilter('onion')" class="chip-filter px-3 py-1.5 rounded-full font-medium bg-stone-200 text-slate-700 hover:bg-stone-300 whitespace-nowrap" data-cat="onion">ሽንኩርት / Onion</button>
+          <button onclick="app.setCategoryFilter('coffee')" class="chip-filter px-3 py-1.5 rounded-full font-medium bg-stone-200 text-slate-700 hover:bg-stone-300 whitespace-nowrap" data-cat="coffee">ቡና / Coffee</button>
+        </div>
+
+        <!-- Results Header & Count -->
+        <div class="flex items-center justify-between text-xs text-slate-600 px-0.5">
+          <span class="font-bold text-slate-800">የተረጋገጡ ምርቶች • Confirmed Listings</span>
+          <span id="product-count-badge" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold text-[10px]">3 ምርቶች</span>
+        </div>
+
+        <!-- PRODUCT LIST CONTAINER -->
+        <div id="product-list" class="space-y-3">
+          <!-- Dynamically populated via JS -->
+        </div>
+
+        <!-- EMPTY STATE (Compliant: says no matching listing recorded, never implies real market is empty) -->
+        <div id="product-empty-state" class="hidden bg-white p-6 rounded-2xl border border-stone-200 text-center space-y-2">
+          <div class="w-12 h-12 rounded-full bg-stone-100 text-slate-400 mx-auto flex items-center justify-center">
+            <span class="material-symbols-outlined text-2xl">search_off</span>
+          </div>
+          <h4 class="text-xs font-bold text-slate-800">ምንም የተመዘገበ ምርት አልተገኘም</h4>
+          <p class="text-[11px] text-slate-500 max-w-[240px] mx-auto">
+            በዚህ ፍለጋ የተመዘገበ ዝርዝር የለም። እባክዎ ሌላ ሰብል ወይም የገበያ ቦታ ይሞክሩ።
+          </p>
+          <button onclick="app.resetProductSearch()" class="mt-2 px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-slate-700 rounded-lg text-xs font-semibold">
+            ሁሉንም አሳይ / Show All
+          </button>
+        </div>
+
+        <!-- State switchers for Find Products test scenarios -->
+        <div class="bg-white p-2.5 rounded-xl border border-stone-200 text-[11px] text-slate-600 flex items-center justify-between">
+          <span class="font-bold text-slate-500">የሙከራ እይታ / Preview:</span>
+          <div class="flex gap-1">
+            <button onclick="app.setFindState('normal')" class="px-2 py-0.5 rounded bg-stone-200 text-slate-700 font-semibold">List</button>
+            <button onclick="app.setFindState('loading')" class="px-2 py-0.5 rounded bg-stone-100 text-slate-600 hover:bg-stone-200">Loading</button>
+            <button onclick="app.setFindState('empty')" class="px-2 py-0.5 rounded bg-stone-100 text-slate-600 hover:bg-stone-200">Empty</button>
+            <button onclick="app.setFindState('error')" class="px-2 py-0.5 rounded bg-stone-100 text-slate-600 hover:bg-stone-200">Error</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ================= 6. LISTING DETAIL SCREEN ================= -->
+      <section id="screen-detail" class="screen-view hidden space-y-3.5">
+        
+        <!-- Header Banner Image + Badge -->
+        <div class="relative h-44 rounded-2xl overflow-hidden shadow-sm bg-stone-800">
+          <img id="detail-image" src="" alt="Crop" class="w-full h-full object-cover">
+          <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent"></div>
+          
+          <div class="absolute top-3 left-3">
+            <span class="inline-flex items-center gap-1 px-2.5 py-1 bg-emerald-500/90 text-white text-[11px] font-bold rounded-full backdrop-blur-xs">
+              <span class="material-symbols-outlined text-xs">verified</span>
+              በሻጩ የተረጋገጠ / Confirmed
+            </span>
+          </div>
+
+          <div class="absolute bottom-3 left-3 right-3 flex items-end justify-between">
+            <div>
+              <span id="detail-crop-am" class="text-xs text-emerald-200 font-bold block">ነጭ ጤፍ</span>
+              <h2 id="detail-crop-en" class="text-lg font-bold text-white leading-tight">White Teff</h2>
+            </div>
+            <span class="text-[11px] bg-white/20 text-white px-2 py-0.5 rounded backdrop-blur-xs font-medium">ዛሬ / Today</span>
+          </div>
+        </div>
+
+        <!-- Voice Note Player Bar -->
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200/90 shadow-2xs flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <button onclick="app.playbackVoice()" class="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center hover:scale-105 active:scale-95 transition">
+              <span class="material-symbols-outlined text-xl">play_arrow</span>
+            </button>
+            <div>
+              <h4 class="text-xs font-bold text-slate-900">የሻጩ ድምፅ / Seller Voice Note</h4>
+              <p class="text-[10px] text-slate-500">0:14 • መልዕክቱን ያዳምጡ</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-1 text-primary">
+            <span class="w-1 h-3 bg-primary rounded-full animate-wave-1"></span>
+            <span class="w-1 h-6 bg-primary rounded-full animate-wave-3"></span>
+            <span class="w-1 h-4 bg-primary rounded-full animate-wave-2"></span>
+          </div>
+        </div>
+
+        <!-- Seller Asking Price (High Contrast Card) -->
+        <div class="bg-primary text-white p-4 rounded-2xl shadow-sm flex items-center justify-between">
+          <div>
+            <span class="text-[10px] text-emerald-200 uppercase font-bold tracking-wider block">የሻጭ መጠየቂያ ዋጋ / Seller Asking Price</span>
+            <div class="flex items-baseline gap-1 mt-0.5">
+              <span id="detail-asking-price" class="text-2xl font-black">9,500</span>
+              <span class="text-xs font-bold text-emerald-100">ብር / ETB</span>
+              <span id="detail-price-unit" class="text-[11px] text-emerald-200 font-medium">/ ኩንታል</span>
+            </div>
+          </div>
+          <span class="material-symbols-outlined text-3xl text-emerald-400">sell</span>
+        </div>
+
+        <!-- Official Market Sourced Price Reference (clearly differentiated) -->
+        <div class="bg-amber-50/70 p-4 rounded-2xl border border-amber-200/80 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+              <span class="material-symbols-outlined text-amber-700 text-base">analytics</span>
+              <h4 class="text-xs font-bold text-amber-950">የገበያ ዋጋ ማነጻጸሪያ / Official Market Price</h4>
+            </div>
+            <span class="text-[10px] font-semibold text-amber-800 bg-amber-100/80 px-2 py-0.5 rounded">ECX Sourced</span>
+          </div>
+
+          <div class="flex items-baseline justify-between pt-1">
+            <span class="text-xs font-medium text-amber-900">የአዳማ ገበያ አማካኝ ዋጋ፡</span>
+            <span class="text-xs font-bold text-amber-950">9,200 – 9,600 ብር</span>
+          </div>
+
+          <!-- Price meter bar -->
+          <div class="w-full bg-stone-200 h-2 rounded-full overflow-hidden flex">
+            <div class="bg-emerald-500 h-full w-[65%]" title="በገበያ ዋጋ ክልል ውስጥ / Within reference range"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-slate-500">
+            <span>ዝቅተኛ 9,200</span>
+            <span class="text-emerald-700 font-bold">የሻጩ ዋጋ በገበያው ክልል ውስጥ ነው</span>
+            <span>ከፍተኛ 9,600</span>
+          </div>
+        </div>
+
+        <!-- Product Specs Grid -->
+        <div class="bg-white p-4 rounded-2xl border border-stone-200/90 shadow-2xs space-y-3">
+          <h4 class="text-xs font-bold text-slate-900 uppercase tracking-wide">የምርት ዝርዝር / Product Details</h4>
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <div class="bg-stone-50 p-2.5 rounded-xl border border-stone-200/60">
+              <span class="text-[10px] text-slate-400 block">መጠን / Quantity</span>
+              <span id="detail-qty" class="font-bold text-slate-900">5 ኩንታል</span>
+            </div>
+            <div class="bg-stone-50 p-2.5 rounded-xl border border-stone-200/60">
+              <span class="text-[10px] text-slate-400 block">ገበያ ቦታ / Market</span>
+              <span id="detail-loc" class="font-bold text-slate-900">አዳማ ገበያ (Adama)</span>
+            </div>
+            <div class="bg-stone-50 p-2.5 rounded-xl border border-stone-200/60">
+              <span class="text-[10px] text-slate-400 block">የተለጠፈበት ቀን / Date</span>
+              <span class="font-bold text-slate-900">ጥቅምት 2024 / Today</span>
+            </div>
+            <div class="bg-stone-50 p-2.5 rounded-xl border border-stone-200/60">
+              <span class="text-[10px] text-slate-400 block">ሁኔታ / Status</span>
+              <span class="font-bold text-emerald-700">ተረጋግጧል / Confirmed</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact / Back CTA -->
+        <div class="space-y-2 pt-1">
+          <button onclick="app.showToast('የሻጭ ስልክ ቁጥር ተገልብጧል / Contact Info Saved')" class="w-full py-3 bg-primary text-white text-xs font-bold rounded-xl shadow hover:bg-primary-light active:scale-95 transition flex items-center justify-center gap-1.5">
+            <span class="material-symbols-outlined text-base">call</span>
+            ሻጩን ያነጋግሩ / Contact Seller
+          </button>
+          <button onclick="app.navigate('find')" class="w-full py-2.5 bg-stone-100 text-slate-700 text-xs font-bold rounded-xl hover:bg-stone-200 active:scale-95 transition">
+            ← ወደ ምርቶች ዝርዝር ተመለስ / Back to Listings
+          </button>
+        </div>
+
+      </section>
+
+      <!-- ================= 7. PRICES SCREEN ================= -->
+      <section id="screen-prices" class="screen-view hidden space-y-3.5">
+        
+        <!-- Sourced Guarantee Banner -->
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 flex items-center gap-3 shadow-2xs">
+          <div class="w-9 h-9 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+            <span class="material-symbols-outlined text-xl">verified</span>
+          </div>
+          <div>
+            <h3 class="text-xs font-bold text-slate-900">የተመዘገቡ የገበያ ዋጋዎች • Sourced Prices</h3>
+            <p class="text-[10px] text-slate-500">ከኢትዮጵያ ምርት ገበያ (ECX) እና ከግብርና ሚኒስቴር በቀጥታ የተገኘ</p>
+          </div>
+        </div>
+
+        <!-- Prices State Switcher for Testing (Loaded, Loading, Error) -->
+        <div class="bg-stone-200/70 p-1 rounded-xl flex items-center gap-1 text-[11px] font-semibold">
+          <button onclick="app.setPricesState('loaded')" id="price-tab-loaded" class="flex-1 py-1.5 rounded-lg bg-primary text-white shadow-xs transition">ተጠናቅቋል / Loaded</button>
+          <button onclick="app.setPricesState('loading')" id="price-tab-loading" class="flex-1 py-1.5 rounded-lg text-slate-700 hover:text-black transition">Loading</button>
+          <button onclick="app.setPricesState('error')" id="price-tab-error" class="flex-1 py-1.5 rounded-lg text-slate-700 hover:text-black transition">Error & Retry</button>
+        </div>
+
+        <!-- PRICES LIST CONTAINER -->
+        <div id="prices-container" class="space-y-3">
+          
+          <!-- Price Card 1: Fresh Price -->
+          <div class="bg-white p-4 rounded-2xl border border-stone-200/90 shadow-2xs space-y-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-slate-900">ነጭ ጤፍ (White Teff)</h4>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span class="text-lg font-bold text-primary">9,400 ብር</span>
+                  <span class="text-[11px] text-slate-500">/ ኩንታል</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex items-center gap-1">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-600"></span>
+                ትኩስ / Fresh
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 pt-2 border-t border-stone-100 text-[10px]">
+              <div>
+                <span class="text-slate-400 block">ገበያ / Market</span>
+                <span class="font-bold text-slate-700">አዳማ (Adama)</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">ምንጭ / Source</span>
+                <span class="font-bold text-slate-700">ECX</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">ቀን / Date</span>
+                <span class="font-bold text-slate-700">Oct 12, 2024</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Price Card 2: Stale Price (14+ days old, clearly marked) -->
+          <div class="bg-white p-4 rounded-2xl border border-amber-200 shadow-2xs space-y-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-slate-900">ቀይ ሽንኩርት (Red Onion)</h4>
+                <div class="flex items-baseline gap-1 mt-0.5">
+                  <span class="text-lg font-bold text-slate-800">4,100 ብር</span>
+                  <span class="text-[11px] text-slate-500">/ ኩንታል</span>
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 flex items-center gap-1">
+                <span class="material-symbols-outlined text-[13px]">history</span>
+                ቆይቷል / Stale (14+ days)
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 pt-2 border-t border-stone-100 text-[10px]">
+              <div>
+                <span class="text-slate-400 block">ገበያ / Market</span>
+                <span class="font-bold text-slate-700">መቂ (Meki)</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">ምንጭ / Source</span>
+                <span class="font-bold text-slate-700">MoA Pilot</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">ቀን / Date</span>
+                <span class="font-bold text-amber-800">Sep 28, 2024</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Price Card 3: Unavailable Price (Explicitly never inventing prices) -->
+          <div class="bg-stone-50 p-4 rounded-2xl border border-stone-200 shadow-2xs space-y-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-slate-800">የታጠበ ቡና (Washed Coffee)</h4>
+                <div class="mt-0.5 text-xs font-bold text-slate-400 italic">
+                  ዋጋ አልተገኘም / Price unavailable
+                </div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-stone-200 text-slate-600">
+                መረጃ የለም / No Data
+              </span>
+            </div>
+
+            <div class="grid grid-cols-3 gap-1 pt-2 border-t border-stone-200 text-[10px]">
+              <div>
+                <span class="text-slate-400 block">ገበያ / Market</span>
+                <span class="font-bold text-slate-700">ጅማ (Jimma)</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">ምንጭ / Source</span>
+                <span class="font-bold text-slate-500">—</span>
+              </div>
+              <div>
+                <span class="text-slate-400 block">ቀን / Date</span>
+                <span class="font-bold text-slate-500">—</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ================= 8. MY LISTINGS SCREEN ================= -->
+      <section id="screen-my-listings" class="screen-view hidden space-y-3.5">
+        
+        <div class="bg-white p-3.5 rounded-2xl border border-stone-200 flex items-center justify-between shadow-2xs">
+          <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+              <span class="material-symbols-outlined text-lg">inventory</span>
+            </div>
+            <div>
+              <h3 class="text-xs font-bold text-slate-900">የእኔ ዝርዝሮች • My Listings</h3>
+              <p class="text-[10px] text-slate-500">የተመዘገቡ የራስዎ ምርቶች</p>
+            </div>
+          </div>
+          <span id="my-listings-count" class="text-xs font-bold bg-stone-100 text-slate-700 px-2 py-0.5 rounded-full">2 ዝርዝሮች</span>
+        </div>
+
+        <!-- Filter tabs for My Listings (My Records / Empty / Loading / Error) -->
+        <div class="bg-stone-200/70 p-1 rounded-xl flex items-center gap-1 text-[11px] font-semibold">
+          <button onclick="app.setMyListingsState('records')" id="tab-my-records" class="flex-1 py-1.5 rounded-lg bg-primary text-white shadow-xs transition">ዝርዝሬ / Records</button>
+          <button onclick="app.setMyListingsState('empty')" id="tab-my-empty" class="flex-1 py-1.5 rounded-lg text-slate-700 hover:text-black transition">Empty</button>
+          <button onclick="app.setMyListingsState('loading')" id="tab-my-loading" class="flex-1 py-1.5 rounded-lg text-slate-700 hover:text-black transition">Loading</button>
+          <button onclick="app.setMyListingsState('error')" id="tab-my-error" class="flex-1 py-1.5 rounded-lg text-slate-700 hover:text-black transition">Error</button>
+        </div>
+
+        <!-- MY LISTINGS CONTAINER -->
+        <div id="my-listings-items" class="space-y-3">
+          <!-- Dynamically populated via JS -->
+        </div>
+
+        <!-- New listing CTA inside my listings -->
+        <button onclick="app.navigate('sell')" class="w-full py-3 border-2 border-dashed border-primary/30 hover:border-primary text-primary text-xs font-bold rounded-2xl flex items-center justify-center gap-1.5 bg-primary/5 active:scale-95 transition">
+          <span class="material-symbols-outlined text-base">add_circle</span>
+          አዲስ ምርት መዝግብ / Add New Listing
+        </button>
+
+      </section>
+
+      <!-- ================= POPUPS / MODAL SIMULATIONS ================= -->
+      
+      <!-- Microphone Access Denied Modal -->
+      <div id="modal-mic-denied" class="hidden absolute inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-[320px] text-center space-y-3 shadow-2xl animate-in fade-in zoom-in">
+          <div class="w-14 h-14 rounded-full bg-rose-100 text-rose-600 mx-auto flex items-center justify-center">
+            <span class="material-symbols-outlined text-3xl">mic_off</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900">የማይክሮፎን ፈቃድ አልተሰጠም</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            ማይክሮፎኑን መጠቀም አልተቻለም። በቀላሉ በጽሑፍ በመጻፍ ምርትዎን መመዝገብ ይችላሉ።
+          </p>
+          <div class="space-y-2 pt-2">
+            <button onclick="app.resolveMicDeniedWithTyping()" class="w-full py-2.5 bg-primary text-white text-xs font-bold rounded-xl active:scale-95 shadow">
+              በጽሑፍ ጻፍ / Type Details Instead
+            </button>
+            <button onclick="app.closeMicDeniedModal()" class="w-full py-2 bg-stone-100 text-slate-700 text-xs font-semibold rounded-xl">
+              ዝጋ / Cancel
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Invalid Session Modal (Demo) -->
+      <div id="modal-invalid-session" class="hidden absolute inset-0 bg-black/60 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl p-5 w-full max-w-[320px] text-center space-y-3 shadow-2xl">
+          <div class="w-14 h-14 rounded-full bg-amber-100 text-amber-700 mx-auto flex items-center justify-center">
+            <span class="material-symbols-outlined text-3xl">lock_reset</span>
+          </div>
+          <h3 class="text-sm font-bold text-slate-900">የቴሌግራም ክፍለ-ጊዜ አልቋል</h3>
+          <p class="text-xs text-slate-600 leading-relaxed">
+            Telegram Mini App session expired or invalid hash. እባክዎ ቦቱን በድጋሚ ይክፈቱ።
+          </p>
+          <button onclick="app.restoreSession()" class="w-full py-2.5 bg-primary text-white text-xs font-bold rounded-xl active:scale-95 shadow">
+            እንደገና አስጀምር / Reload Mini App
+          </button>
+        </div>
+      </div>
+
+    </main>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="hidden absolute top-16 left-4 right-4 bg-slate-900/90 text-white text-xs py-2 px-3 rounded-xl shadow-lg z-50 text-center transition-all duration-300">
+      መልዕክት
+    </div>
+
+    <!-- PERSISTENT BOTTOM NAVIGATION BAR -->
+    <nav class="flex-none bg-white border-t border-stone-200 px-6 py-2 z-40 flex items-center justify-around">
+      
+      <!-- Home Tab -->
+      <button id="nav-tab-home" onclick="app.navigate('home')" class="nav-btn flex flex-col items-center gap-0.5 text-primary">
+        <span class="material-symbols-outlined text-[22px] fill-1">home</span>
+        <span class="text-[10px] font-bold">መነሻ • Home</span>
+      </button>
+
+      <!-- Sell Tab (Hero Accent Center) -->
+      <button id="nav-tab-sell" onclick="app.navigate('sell')" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">mic</span>
+        <span class="text-[10px] font-medium">ሽያጭ • Sell</span>
+      </button>
+
+      <!-- My Listings Tab -->
+      <button id="nav-tab-my-listings" onclick="app.navigate('my-listings')" class="nav-btn flex flex-col items-center gap-0.5 text-slate-400 hover:text-primary transition">
+        <span class="material-symbols-outlined text-[22px]">inventory_2</span>
+        <span class="text-[10px] font-medium">የእኔ ዝርዝር</span>
+      </button>
+
+    </nav>
+
+  </div>
+
+  <!-- APPLICATION LOGIC & STATE ENGINE -->
+  <script>
+    const app = {
+      currentScreen: 'home',
+      historyStack: [],
+      sellMode: 'voice',
+      isRecording: false,
+      recordingSeconds: 0,
+      recordTimerInterval: null,
+      isPlayingVoice: false,
+      sessionState: 'normal',
+      
+      // Seed Demo Data
+      products: [
+        {
+          id: 'p1',
+          cropAm: 'ነጭ ጤፍ',
+          cropEn: 'White Teff',
+          category: 'teff',
+          price: 9500,
+          unit: 'ኩንታል (Quintal)',
+          quantity: '5 ኩንታል',
+          market: 'አዳማ ገበያ (Adama)',
+          image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80',
+          confirmed: true,
+          sellerVoice: true
+        },
+        {
+          id: 'p2',
+          cropAm: 'ቀይ ሽንኩርት',
+          cropEn: 'Red Onion',
+          category: 'onion',
+          price: 4200,
+          unit: 'ኩንታል (Quintal)',
+          quantity: '10 ኩንታል',
+          market: 'መቂ (Meki)',
+          image: 'https://images.unsplash.com/photo-1618512496248-a07fe83aa8cb?auto=format&fit=crop&w=600&q=80',
+          confirmed: true,
+          sellerVoice: true
+        },
+        {
+          id: 'p3',
+          cropAm: 'ቢጫ በቆሎ',
+          cropEn: 'Yellow Maize',
+          category: 'maize',
+          price: null, // Price not listed demo
+          unit: 'ኩንታል',
+          quantity: '12 ኩንታል',
+          market: 'ሻሸመኔ (Shashamene)',
+          image: 'https://images.unsplash.com/photo-1551754655-cd27e38d2076?auto=format&fit=crop&w=600&q=80',
+          confirmed: true,
+          sellerVoice: true
+        }
+      ],
+
+      myListings: [
+        {
+          id: 'ml1',
+          crop: 'ነጭ ጤፍ (White Teff)',
+          qty: '5 ኩንታል',
+          market: 'አዳማ (Adama)',
+          price: '9,500 ብር',
+          status: 'confirmed', // 'confirmed' | 'pending'
+          date: 'ጥቅምት 12, 2024'
+        },
+        {
+          id: 'ml2',
+          crop: 'ቢጫ በቆሎ (Yellow Maize)',
+          qty: '12 ኩንታል',
+          market: 'ሻሸመኔ (Shashamene)',
+          price: 'በግምገማ ላይ / Pending',
+          status: 'pending',
+          date: 'ጥቅምት 10, 2024'
+        }
+      ],
+
+      init() {
+        this.renderProducts(this.products);
+        this.renderMyListings(this.myListings);
+        this.updateNavState();
+      },
+
+      // Navigation Engine
+      navigate(targetScreenId, addToHistory = true) {
+        if (this.currentScreen === targetScreenId) return;
+
+        if (addToHistory && this.currentScreen) {
+          this.historyStack.push(this.currentScreen);
+        }
+
+        // Hide all screens
+        document.querySelectorAll('.screen-view').forEach(s => s.classList.add('hidden'));
+
+        // Show target
+        const targetEl = document.getElementById(`screen-${targetScreenId}`);
+        if (targetEl) {
+          targetEl.classList.remove('hidden');
+          // Scroll viewport to top
+          document.getElementById('screen-container').scrollTop = 0;
+        }
+
+        this.currentScreen = targetScreenId;
+        this.updateHeaderAndBackBtn();
+        this.updateNavState();
+      },
+
+      goBack() {
+        if (this.historyStack.length > 0) {
+          const prev = this.historyStack.pop();
+          this.navigate(prev, false);
+        } else {
+          this.navigate('home', false);
+        }
+      },
+
+      updateHeaderAndBackBtn() {
+        const backBtn = document.getElementById('nav-back-btn');
+        const subtitle = document.getElementById('header-subtitle');
+
+        const titleMap = {
+          'home': 'መነሻ / Home',
+          'sell': 'ምርት ሽጥ / Sell Produce',
+          'review': 'ማረጋገጫ / Review Listing',
+          'saved': 'ተቀምጧል / Saved',
+          'find': 'ምርቶችን ፈልግ / Find Products',
+          'detail': 'የምርት ዝርዝር / Listing Detail',
+          'prices': 'የገበያ ዋጋዎች / Market Prices',
+          'my-listings': 'የእኔ ዝርዝሮች / My Listings'
+        };
+
+        subtitle.innerText = titleMap[this.currentScreen] || 'Gebeya Voice';
+
+        if (this.currentScreen === 'home') {
+          backBtn.classList.add('hidden');
+        } else {
+          backBtn.classList.remove('hidden');
+        }
+      },
+
+      updateNavState() {
+        // Reset all tabs
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          btn.classList.remove('text-primary');
+          btn.classList.add('text-slate-400');
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) icon.classList.remove('fill-1');
+          const label = btn.querySelector('span:last-child');
+          if (label) label.className = 'text-[10px] font-medium';
+        });
+
+        // Highlight matching tab if any
+        let activeTabId = null;
+        if (this.currentScreen === 'home') activeTabId = 'nav-tab-home';
+        else if (this.currentScreen === 'sell') activeTabId = 'nav-tab-sell';
+        else if (this.currentScreen === 'my-listings') activeTabId = 'nav-tab-my-listings';
+
+        if (activeTabId) {
+          const tab = document.getElementById(activeTabId);
+          if (tab) {
+            tab.classList.remove('text-slate-400');
+            tab.classList.add('text-primary');
+            const icon = tab.querySelector('.material-symbols-outlined');
+            if (icon) icon.classList.add('fill-1');
+            const label = tab.querySelector('span:last-child');
+            if (label) label.className = 'text-[10px] font-bold';
+          }
+        }
+      },
+
+      // Sell Produce Flow
+      setSellMode(mode) {
+        this.sellMode = mode;
+        const voiceBtn = document.getElementById('sell-tab-voice');
+        const textBtn = document.getElementById('sell-tab-text');
+        const voiceCont = document.getElementById('sell-voice-container');
+        const textCont = document.getElementById('sell-text-container');
+
+        if (mode === 'voice') {
+          voiceBtn.className = "flex-1 py-2 rounded-lg bg-primary text-white shadow-xs transition flex items-center justify-center gap-1.5";
+          textBtn.className = "flex-1 py-2 rounded-lg text-slate-700 hover:text-black transition flex items-center justify-center gap-1.5";
+          voiceCont.classList.remove('hidden');
+          textCont.classList.add('hidden');
+        } else {
+          textBtn.className = "flex-1 py-2 rounded-lg bg-primary text-white shadow-xs transition flex items-center justify-center gap-1.5";
+          voiceBtn.className = "flex-1 py-2 rounded-lg text-slate-700 hover:text-black transition flex items-center justify-center gap-1.5";
+          voiceCont.classList.add('hidden');
+          textCont.classList.remove('hidden');
+        }
+      },
+
+      toggleRecord() {
+        const ring = document.getElementById('mic-pulse-ring');
+        const btn = document.getElementById('btn-record');
+        const title = document.getElementById('record-status-title');
+        const desc = document.getElementById('record-status-desc');
+        const waves = document.getElementById('soundwave-bar');
+        const actions = document.getElementById('recorded-actions');
+        const submitBtn = document.getElementById('btn-submit-voice');
+        const timer = document.getElementById('recording-timer');
+
+        if (!this.isRecording) {
+          // START RECORDING
+          this.isRecording = true;
+          this.recordingSeconds = 0;
+          ring.classList.remove('hidden');
+          waves.classList.remove('hidden');
+          waves.classList.add('flex');
+          actions.classList.add('hidden');
+          submitBtn.classList.add('hidden');
+          btn.className = "relative w-24 h-24 rounded-full bg-rose-600 text-white flex items-center justify-center shadow-lg active:scale-95 transition";
+          document.getElementById('mic-icon').innerText = 'stop';
+          title.innerText = "እየተቀረጸ ነው... / Recording Now";
+          title.className = "font-bold text-rose-600 text-base mt-2";
+          desc.innerText = "ሲጨርሱ ቁልፉን በድጋሚ ይጫኑ።";
+
+          this.recordTimerInterval = setInterval(() => {
+            this.recordingSeconds++;
+            const mins = String(Math.floor(this.recordingSeconds / 60)).padStart(2, '0');
+            const secs = String(this.recordingSeconds % 60).padStart(2, '0');
+            timer.innerText = `${mins}:${secs}`;
+          }, 1000);
+
+        } else {
+          // STOP RECORDING
+          this.isRecording = false;
+          clearInterval(this.recordTimerInterval);
+          ring.classList.add('hidden');
+          waves.classList.add('hidden');
+          waves.classList.remove('flex');
+          actions.classList.remove('hidden');
+          submitBtn.classList.remove('hidden');
+          btn.className = "relative w-24 h-24 rounded-full bg-emerald-700 text-white flex items-center justify-center shadow-lg active:scale-95 transition";
+          document.getElementById('mic-icon').innerText = 'mic';
+          title.innerText = "ቅጂው ተጠናቋል! / Voice Note Ready";
+          title.className = "font-bold text-slate-900 text-base mt-2";
+          desc.innerText = "ድምፅዎን ያዳምጡ ወይም በቀጥታ ማረጋገጫ ገጽ ይቀጥሉ።";
+        }
+      },
+
+      discardRecording() {
+        this.isRecording = false;
+        clearInterval(this.recordTimerInterval);
+        document.getElementById('recording-timer').innerText = "00:00";
+        document.getElementById('mic-pulse-ring').classList.add('hidden');
+        document.getElementById('soundwave-bar').classList.add('hidden');
+        document.getElementById('recorded-actions').classList.add('hidden');
+        document.getElementById('btn-submit-voice').classList.add('hidden');
+        document.getElementById('btn-record').className = "relative w-24 h-24 rounded-full bg-primary text-white flex items-center justify-center shadow-lg hover:scale-105 active:scale-95 transition";
+        document.getElementById('mic-icon').innerText = 'mic';
+        document.getElementById('record-status-title').innerText = "ለመናገር ይጫኑ / Tap to record";
+        document.getElementById('record-status-title').className = "font-bold text-slate-900 text-base mt-2";
+        document.getElementById('record-status-desc').innerText = "ምርትዎን፣ መጠኑን፣ ቦታውን እና ዋጋውን በአማርኛ ይናገሩ።";
+        this.showToast('የተቀዳው ድምፅ ተሰርዟል / Recording discarded');
+      },
+
+      playbackVoice() {
+        const playIcon = document.getElementById('play-icon');
+        const playText = document.getElementById('play-text');
+        if (!this.isPlayingVoice) {
+          this.isPlayingVoice = true;
+          if (playIcon) playIcon.innerText = 'pause';
+          if (playText) playText.innerText = 'በማዳመጥ ላይ... / Playing';
+          this.showToast('ድምፅ በማሰማት ላይ... / Playing voice note');
+          setTimeout(() => {
+            this.isPlayingVoice = false;
+            if (playIcon) playIcon.innerText = 'play_arrow';
+            if (playText) playText.innerText = 'ድምፁን ስማ / Play (0:14)';
+          }, 3000);
+        } else {
+          this.isPlayingVoice = false;
+          if (playIcon) playIcon.innerText = 'play_arrow';
+          if (playText) playText.innerText = 'ድምፁን ስማ / Play (0:14)';
+        }
+      },
+
+      processVoiceListing() {
+        this.showToast('ድምፅዎን በመተንተን ላይ... / Processing transcript');
+        // Simulated voice transcript values for review
+        document.getElementById('review-transcript').innerText = '"ነጭ ጤፍ 5 ኩንታል አዳማ ገበያ 9500 ብር"';
+        document.getElementById('rev-field-crop').value = 'ነጭ ጤፍ (White Teff)';
+        document.getElementById('rev-field-qty').value = '5 ኩንታል (5 Quintals)';
+        document.getElementById('rev-field-loc').value = 'አዳማ (Adama)';
+        document.getElementById('rev-field-price').value = '9500';
+        
+        setTimeout(() => {
+          this.navigate('review');
+        }, 400);
+      },
+
+      submitTextListing() {
+        const crop = document.getElementById('input-crop').value.trim();
+        const qty = document.getElementById('input-qty').value.trim();
+        const unit = document.getElementById('input-unit').value;
+        const loc = document.getElementById('input-location').value.trim();
+        const price = document.getElementById('input-price').value.trim();
+
+        if (!crop || !qty || !loc) {
+          this.showToast('እባክዎ አስፈላጊ መረጃዎችን ይሙሉ / Please fill required fields');
+          return;
+        }
+
+        document.getElementById('review-transcript').innerText = `"${crop} ${qty} ${unit} ${loc} ${price ? price + ' ብር' : ''}"`;
+        document.getElementById('rev-field-crop').value = crop;
+        document.getElementById('rev-field-qty').value = `${qty} ${unit}`;
+        document.getElementById('rev-field-loc').value = loc;
+        document.getElementById('rev-field-price').value = price || '';
+
+        this.navigate('review');
+      },
+
+      // Review & Confirmation Flow
+      checkReviewValidation() {
+        const chk = document.getElementById('chk-confirm-accurate');
+        const saveBtn = document.getElementById('btn-save-listing');
+
+        if (chk.checked) {
+          saveBtn.disabled = false;
+          saveBtn.className = "w-full py-3.5 bg-primary text-white text-xs font-bold rounded-xl shadow hover:bg-primary-light active:scale-95 transition flex items-center justify-center gap-1.5 cursor-pointer";
+        } else {
+          saveBtn.disabled = true;
+          saveBtn.className = "w-full py-3.5 bg-stone-300 text-stone-500 text-xs font-bold rounded-xl shadow cursor-not-allowed transition flex items-center justify-center gap-1.5";
+        }
+      },
+
+      commitListing() {
+        const crop = document.getElementById('rev-field-crop').value;
+        const qty = document.getElementById('rev-field-qty').value;
+        const loc = document.getElementById('rev-field-loc').value;
+        const price = document.getElementById('rev-field-price').value;
+
+        // Set Saved Screen summary
+        document.getElementById('saved-summary-crop').innerText = crop;
+        document.getElementById('saved-summary-qty').innerText = qty;
+        document.getElementById('saved-summary-loc').innerText = loc;
+        document.getElementById('saved-summary-price').innerText = price ? `${price} ብር` : 'ያልተወሰነ (Not listed)';
+
+        // Add to user's listings
+        this.myListings.unshift({
+          id: 'ml-' + Date.now(),
+          crop: crop,
+          qty: qty,
+          market: loc,
+          price: price ? `${price} ብር` : 'ያልተወሰነ',
+          status: 'confirmed',
+          date: 'ዛሬ / Today'
+        });
+
+        // Also add to public products pool if price was given
+        this.products.unshift({
+          id: 'p-' + Date.now(),
+          cropAm: crop,
+          cropEn: crop,
+          category: crop.includes('ጤፍ') ? 'teff' : 'other',
+          price: price ? parseInt(price) : null,
+          unit: 'ኩንታል',
+          quantity: qty,
+          market: loc,
+          image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?auto=format&fit=crop&w=600&q=80',
+          confirmed: true,
+          sellerVoice: true
+        });
+
+        this.renderProducts(this.products);
+        this.renderMyListings(this.myListings);
+
+        this.navigate('saved');
+      },
+
+      // Find Products list rendering
+      renderProducts(list) {
+        const container = document.getElementById('product-list');
+        const emptyState = document.getElementById('product-empty-state');
+        const countBadge = document.getElementById('product-count-badge');
+
+        countBadge.innerText = `${list.length} ምርቶች`;
+
+        if (!list || list.length === 0) {
+          container.innerHTML = '';
+          emptyState.classList.remove('hidden');
+          return;
+        }
+
+        emptyState.classList.add('hidden');
+        container.innerHTML = list.map(item => `
+          <div onclick="app.openProductDetail('${item.id}')" class="group bg-white rounded-2xl border border-stone-200/90 overflow-hidden shadow-2xs hover:border-primary/50 transition cursor-pointer active:scale-[0.99]">
+            <div class="h-32 w-full overflow-hidden relative bg-stone-100">
+              <img src="${item.image}" alt="${item.cropAm}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300">
+              <div class="absolute top-2 left-2">
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/90 text-emerald-800 backdrop-blur-xs flex items-center gap-1 shadow-xs">
+                  <span class="material-symbols-outlined text-[12px] text-emerald-600">verified</span>
+                  ተረጋግጧል / Confirmed
+                </span>
+              </div>
+            </div>
+            <div class="p-3.5 space-y-2">
+              <div class="flex items-start justify-between">
+                <div>
+                  <h4 class="font-bold text-slate-900 text-xs">${item.cropAm} (${item.cropEn})</h4>
+                  <p class="text-[11px] text-slate-500 flex items-center gap-1 mt-0.5">
+                    <span class="material-symbols-outlined text-[13px]">location_on</span>
+                    ${item.market} • ${item.quantity}
+                  </p>
+                </div>
+                <div class="text-right">
+                  ${item.price 
+                    ? `<span class="text-xs font-black text-slate-900 block">${item.price.toLocaleString()} ብር</span>
+                       <span class="text-[9px] text-slate-400">/ ${item.unit}</span>`
+                    : `<span class="text-[10px] font-medium text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded">ዋጋ አልተጠቀሰም</span>`
+                  }
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1 border-t border-stone-100 text-[10px] text-slate-400">
+                <span class="flex items-center gap-1 text-primary font-medium">
+                  <span class="material-symbols-outlined text-xs">mic</span>
+                  የድምፅ መረጃ አለ / Voice Note
+                </span>
+                <span class="material-symbols-outlined text-sm text-slate-400 group-hover:text-primary group-hover:translate-x-0.5 transition">arrow_forward</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      },
+
+      filterProducts() {
+        const q = document.getElementById('search-query').value.toLowerCase().trim();
+        const activeCat = document.querySelector('.chip-filter.bg-primary').getAttribute('data-cat');
+
+        const filtered = this.products.filter(p => {
+          const matchCat = (activeCat === 'all' || p.category === activeCat);
+          const matchQuery = !q || 
+            p.cropAm.toLowerCase().includes(q) || 
+            p.cropEn.toLowerCase().includes(q) || 
+            p.market.toLowerCase().includes(q);
+          return matchCat && matchQuery;
+        });
+
+        this.renderProducts(filtered);
+      },
+
+      setCategoryFilter(cat) {
+        document.querySelectorAll('.chip-filter').forEach(btn => {
+          if (btn.getAttribute('data-cat') === cat) {
+            btn.className = "chip-filter px-3 py-1.5 rounded-full font-bold bg-primary text-white whitespace-nowrap";
+          } else {
+            btn.className = "chip-filter px-3 py-1.5 rounded-full font-medium bg-stone-200 text-slate-700 hover:bg-stone-300 whitespace-nowrap";
+          }
+        });
+        this.filterProducts();
+      },
+
+      resetProductSearch() {
+        document.getElementById('search-query').value = '';
+        this.setCategoryFilter('all');
+      },
+
+      openProductDetail(productId) {
+        const item = this.products.find(p => p.id === productId) || this.products[0];
+        document.getElementById('detail-image').src = item.image;
+        document.getElementById('detail-crop-am').innerText = item.cropAm;
+        document.getElementById('detail-crop-en').innerText = item.cropEn;
+        document.getElementById('detail-asking-price').innerText = item.price ? item.price.toLocaleString() : 'ያልተወሰነ';
+        document.getElementById('detail-price-unit').innerText = item.price ? ` / ${item.unit}` : '';
+        document.getElementById('detail-qty').innerText = item.quantity;
+        document.getElementById('detail-loc').innerText = item.market;
+
+        this.navigate('detail');
+      },
+
+      // My Listings rendering
+      renderMyListings(list) {
+        const container = document.getElementById('my-listings-items');
+        const countBadge = document.getElementById('my-listings-count');
+        countBadge.innerText = `${list.length} ዝርዝሮች`;
+
+        if (!list || list.length === 0) {
+          container.innerHTML = `
+            <div class="bg-white p-8 rounded-2xl border border-stone-200 text-center space-y-2">
+              <span class="material-symbols-outlined text-slate-400 text-3xl">inventory_2</span>
+              <h4 class="text-xs font-bold text-slate-800">እስካሁን ምንም ዝርዝር አልመዘገቡም</h4>
+              <p class="text-[11px] text-slate-500">የመጀመሪያውን ምርትዎን በድምፅ ለመመዝገብ ከታች ያለውን ቁልፍ ይጫኑ።</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = list.map(item => `
+          <div class="bg-white p-4 rounded-2xl border border-stone-200/90 shadow-2xs space-y-2.5">
+            <div class="flex items-start justify-between">
+              <div>
+                <h4 class="text-xs font-bold text-slate-900">${item.crop}</h4>
+                <p class="text-[11px] text-slate-500 mt-0.5">${item.qty} • ${item.market}</p>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                item.status === 'confirmed' 
+                  ? 'bg-emerald-100 text-emerald-800' 
+                  : 'bg-amber-100 text-amber-800'
+              }">
+                ${item.status === 'confirmed' ? '✓ ተረጋግጧል / Confirmed' : '⏳ በግምገማ ላይ / Pending'}
+              </span>
+            </div>
+            <div class="flex items-center justify-between pt-2 border-t border-stone-100 text-xs">
+              <div>
+                <span class="text-[10px] text-slate-400 block">የተጠየቀ ዋጋ</span>
+                <span class="font-bold text-primary">${item.price}</span>
+              </div>
+              <button onclick="app.playbackVoice()" class="flex items-center gap-1 text-[11px] font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-2.5 py-1 rounded-xl transition">
+                <span class="material-symbols-outlined text-xs">volume_up</span>
+                ድምፅ ስማ / Play
+              </button>
+            </div>
+          </div>
+        `).join('');
+      },
+
+      // Demo State Simulators
+      toggleMicDenied() {
+        document.getElementById('modal-mic-denied').classList.remove('hidden');
+      },
+
+      closeMicDeniedModal() {
+        document.getElementById('modal-mic-denied').classList.add('hidden');
+      },
+
+      resolveMicDeniedWithTyping() {
+        this.closeMicDeniedModal();
+        this.setSellMode('text');
+        this.showToast('የጽሑፍ መመዝገቢያ ሁነታ ተከፍቷል / Switched to typing');
+      },
+
+      simulateProcessingError() {
+        this.showToast('የኔትወርክ ወይም የድምፅ ስህተት! እባክዎ በድጋሚ ይሞክሩ (Error/Retry)');
+      },
+
+      setSessionMode() {
+        if (this.sessionState === 'normal') {
+          this.setSessionState('invalid');
+        } else {
+          this.setSessionState('normal');
+        }
+      },
+
+      setSessionState(state) {
+        this.sessionState = state;
+        const normBtn = document.getElementById('btn-session-normal');
+        const invBtn = document.getElementById('btn-session-invalid');
+
+        if (state === 'invalid') {
+          normBtn.className = "px-2 py-1 rounded text-[10px] font-bold bg-stone-100 text-slate-600";
+          invBtn.className = "px-2 py-1 rounded text-[10px] font-bold bg-rose-600 text-white";
+          document.getElementById('modal-invalid-session').classList.remove('hidden');
+        } else {
+          normBtn.className = "px-2 py-1 rounded text-[10px] font-bold bg-primary text-white";
+          invBtn.className = "px-2 py-1 rounded text-[10px] font-bold bg-stone-100 text-slate-600";
+          document.getElementById('modal-invalid-session').classList.add('hidden');
+          this.showToast('ክፍለ-ጊዜው ኖርማል ነው / Session Valid');
+        }
+      },
+
+      restoreSession() {
+        this.setSessionState('normal');
+      },
+
+      setFindState(state) {
+        const list = document.getElementById('product-list');
+        const empty = document.getElementById('product-empty-state');
+        if (state === 'normal') {
+          this.renderProducts(this.products);
+        } else if (state === 'loading') {
+          empty.classList.add('hidden');
+          list.innerHTML = `
+            <div class="p-8 text-center text-xs text-slate-500 space-y-2">
+              <div class="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
+              <span>የተረጋገጡ ምርቶችን በመጫን ላይ... / Loading</span>
+            </div>
+          `;
+        } else if (state === 'empty') {
+          this.renderProducts([]);
+        } else if (state === 'error') {
+          empty.classList.add('hidden');
+          list.innerHTML = `
+            <div class="bg-rose-50 p-6 rounded-2xl border border-rose-200 text-center space-y-2">
+              <span class="material-symbols-outlined text-rose-600 text-2xl">sync_problem</span>
+              <p class="text-xs font-bold text-rose-900">ምርቶችን መጫን አልተቻለም / Network Error</p>
+              <button onclick="app.setFindState('normal')" class="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-bold">እንደገና ሞክር / Retry</button>
+            </div>
+          `;
+        }
+      },
+
+      setPricesState(state) {
+        const loadedBtn = document.getElementById('price-tab-loaded');
+        const loadingBtn = document.getElementById('price-tab-loading');
+        const errorBtn = document.getElementById('price-tab-error');
+        const container = document.getElementById('prices-container');
+
+        [loadedBtn, loadingBtn, errorBtn].forEach(b => {
+          b.className = "flex-1 py-1.5 rounded-lg text-slate-700 hover:text-black transition";
+        });
+
+        if (state === 'loaded') {
+          loadedBtn.className = "flex-1 py-1.5 rounded-lg bg-primary text-white shadow-xs transition";
+          // reload normal content
+          this.navigate('prices', false);
+        } else if (state === 'loading') {
+          loadingBtn.className = "flex-1 py-1.5 rounded-lg bg-primary text-white shadow-xs transition";
+          container.innerHTML = `
+            <div class="p-8 text-center text-xs text-slate-500 space-y-2">
+              <div class="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
+              <span>የዋጋ ዘገባዎችን ከ ECX በመጫን ላይ... / Sourcing market data</span>
+            </div>
+          `;
+        } else if (state === 'error') {
+          errorBtn.className = "flex-1 py-1.5 rounded-lg bg-primary text-white shadow-xs transition";
+          container.innerHTML = `
+            <div class="bg-amber-50 p-6 rounded-2xl border border-amber-200 text-center space-y-2">
+              <span class="material-symbols-outlined text-amber-700 text-2xl">cloud_off</span>
+              <p class="text-xs font-bold text-amber-950">የዋጋ መረጃዎችን ማግኘት አልተቻለም / Connection error</p>
+              <button onclick="app.setPricesState('loaded')" class="px-3 py-1.5 bg-primary text-white rounded-lg text-xs font-bold">እንደገና ሞክር / Retry</button>
+            </div>
+          `;
+        }
+      },
+
+      setMyListingsState(state) {
+        const recordsBtn = document.getElementById('tab-my-records');
+        const emptyBtn = document.getElementById('tab-my-empty');
+        const loadingBtn = document.getElementById('tab-my-loading');
+        const errorBtn = document.getElementById('tab-my-error');
+        const container = document.getElementById('my-listings-items');
+
+        [recordsBtn, emptyBtn, loadingBtn, errorBtn].forEach(b => {
+          b.className = "flex-1 py-1.5 rounded-lg text-slate-700 hover:text-black transition";
+        });
+
+        if (state === 'records') {
+          recordsBtn.className = "flex-1 py-1.5 rounded-lg bg-primary text-white shadow-xs transition";
+          this.renderMyListings(this.myListings);
+        } else if (state === 'empty') {
+          emptyBtn.className = "flex-1 py-1.5 rounded-lg bg-primary text-white shadow-xs transition";
+          this.renderMyListings([]);
+        } else if (state === 'loading') {
+          loadingBtn.className = "flex-1 py-1.5 rounded-lg bg-primary text-white shadow-xs transition";
+          container.innerHTML = `
+            <div class="p-8 text-center text-xs text-slate-500 space-y-2">
+              <div class="w-6 h-6 border-2 border-primary border-t-transparent rounded-full animate-spin mx-auto"></div>
+              <span>የእርስዎን ዝርዝሮች በመጫን ላይ... / Loading your listings</span>
+            </div>
+          `;
+        } else if (state === 'error') {
+          errorBtn.className = "flex-1 py-1.5 rounded-lg bg-primary text-white shadow-xs transition";
+          container.innerHTML = `
+            <div class="bg-rose-50 p-6 rounded-2xl border border-rose-200 text-center space-y-2">
+              <span class="material-symbols-outlined text-rose-600 text-2xl">error_outline</span>
+              <p class="text-xs font-bold text-rose-900">ዝርዝርዎን ማምጣት አልተቻለም / Failed to load records</p>
+              <button onclick="app.setMyListingsState('records')" class="px-3 py-1.5 bg-rose-600 text-white rounded-lg text-xs font-bold">እንደገና ሞክር / Retry</button>
+            </div>
+          `;
+        }
+      },
+
+      showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.innerText = msg;
+        toast.classList.remove('hidden');
+        clearTimeout(this.toastTimeout);
+        this.toastTimeout = setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 2600);
+      }
+    };
+
+    // Initialize application on load
+    document.addEventListener('DOMContentLoaded', () => {
+      app.init();
+    });
+  </script>
+</body>
+</html>
