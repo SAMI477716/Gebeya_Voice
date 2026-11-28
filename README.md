@@ -104,9 +104,9 @@ python -m eval.review_sheet data/eval/<result>.json    # sheet for a fluent Amha
 ```
 
 Results and limits are in [`docs/asr_evaluation.md`](docs/asr_evaluation.md). In short: the
-small default model scored about 86% WER on unseen speech, BuzzASR about 53% (24% CER). Set
-`ASR_MODEL_ID=BuzzASR/amharic` and `ASR_DTYPE=bfloat16` in `.env` to use it (about 4 GB of RAM).
-Neither has been tested on short market-style sentences yet.
+small model scored about 86% WER on unseen speech, BuzzASR about 53% (24% CER), so **BuzzASR in
+bfloat16 is the default** (`ASR_MODEL_ID` and `ASR_DTYPE` in `.env`; about 4 GB of RAM). Neither has
+been tested on short market-style sentences yet.
 
 **Needs a fluent Amharic reviewer:** the number words, unit spellings and every Amharic message
 were written by an AI assistant and have not been verified by a native speaker.

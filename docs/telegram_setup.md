@@ -23,12 +23,15 @@ bot token. Follow these steps once and report anything that behaves differently.
    from `@userinfobot`) as `DEMO_ALLOWED_TELEGRAM_IDS=111111,222222`. Everyone can still search and
    see prices. This is access control only; it does not verify that someone is a real farmer.
 
-## 2. Choose the speech model
+## 2. Speech model
 
-The default (`chappM/whisper-amharic-small-v2`) is light but inaccurate on unseen speech. For better
-results set `ASR_MODEL_ID=BuzzASR/amharic` and `ASR_DTYPE=bfloat16` (about 4 GB of free RAM, plus a
-short peak while loading). See `docs/asr_evaluation.md`. The model downloads on the first voice message,
-which can take a minute, and later messages are faster. Typed messages work without any model.
+The default is `BuzzASR/amharic` in bfloat16 (about 4 GB of RAM, plus a short peak while loading), chosen
+from the benchmark in `docs/asr_evaluation.md`. It downloads on the first voice message, which can take a
+minute; later messages are faster. Typed messages work without any model. To check speed on your computer,
+run `python -m eval.run_asr_eval --per-dialect 1 --dtype bfloat16` and then the same with
+`--dtype float32`, and compare `real_time_factor` (lower is faster). If float32 is faster on your CPU, set
+`ASR_DTYPE=float32` in `.env`. `ASR_MODEL_ID=chappM/whisper-amharic-small-v2` selects the small, less
+accurate model.
 
 ## 3. Start it
 

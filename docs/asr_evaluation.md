@@ -56,9 +56,8 @@ show the evaluation machinery works.
 - bfloat16 gave the same accuracy as fp32 on these clips and was faster on this CPU, with about
   half the memory. Speed in bfloat16 depends on the CPU, so test it on the target laptop.
 - Shorter chunks (10 s) did not help either model enough to justify the extra time.
-- Recommendation: use BuzzASR in bfloat16 as the voice model, and keep text entry as a
-  fallback. This is not applied yet; `ASR_MODEL_ID` still defaults to the small model until the
-  project owner decides.
+- Decision: BuzzASR in bfloat16 is the app default (the project owner has 16 GB of RAM); text entry stays as a
+  fallback. Set `ASR_MODEL_ID` / `ASR_DTYPE` in `.env` to change it.
 
 ## Limits of this evaluation
 

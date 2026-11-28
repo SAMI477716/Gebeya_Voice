@@ -21,7 +21,7 @@ def clean_env(monkeypatch, tmp_path):
 
 def test_defaults(clean_env):
     s = load_settings(clean_env)
-    assert s.asr_model_id == "chappM/whisper-amharic-small-v2"
+    assert s.asr_model_id == "BuzzASR/amharic" and s.asr_dtype == "bfloat16"
     assert s.database_path.name == "gebeya.db"
     assert s.miniapp_port == 8742
     assert s.demo_allowed_telegram_ids == frozenset()

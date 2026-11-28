@@ -14,7 +14,8 @@ from dotenv import load_dotenv
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 
-DEFAULT_ASR_MODEL_ID = "chappM/whisper-amharic-small-v2"
+DEFAULT_ASR_MODEL_ID = "BuzzASR/amharic"
+DEFAULT_ASR_DTYPE = "bfloat16"
 DEFAULT_DATABASE_PATH = "data/gebeya.db"
 DEFAULT_MINIAPP_HOST = "127.0.0.1"
 DEFAULT_MINIAPP_PORT = 8742
@@ -65,7 +66,7 @@ class Settings:
     hf_token: str | None = field(default=None, repr=False)
     leyu_api_key: str | None = field(default=None, repr=False)
     asr_model_id: str = DEFAULT_ASR_MODEL_ID
-    asr_dtype: str | None = None
+    asr_dtype: str = DEFAULT_ASR_DTYPE
     database_path: Path = PROJECT_ROOT / DEFAULT_DATABASE_PATH
     miniapp_public_url: str | None = None
     miniapp_host: str = DEFAULT_MINIAPP_HOST
@@ -85,7 +86,7 @@ class Settings:
             "hf_token": mask_secret(self.hf_token),
             "leyu_api_key": mask_secret(self.leyu_api_key),
             "asr_model_id": self.asr_model_id,
-            "asr_dtype": self.asr_dtype or "float32 (default)",
+            "asr_dtype": self.asr_dtype,
             "database_path": str(self.database_path),
             "miniapp_public_url": self.miniapp_public_url or "<not set>",
             "miniapp_bind": f"{self.miniapp_host}:{self.miniapp_port}",
@@ -123,8 +124,8 @@ def load_settings(env_file: Path | None = None) -> Settings:
     if public_url and not public_url.startswith("https://"):
         raise ConfigError("MINIAPP_PUBLIC_URL must start with https:// (Telegram requires HTTPS)")
 
-    asr_dtype = (_clean(os.getenv("ASR_DTYPE")) or "").lower() or None
-    if asr_dtype not in (None, "float32", "bfloat16"):
+    asr_dtype = (_clean(os.getenv("ASR_DTYPE")) or DEFAULT_ASR_DTYPE).lower()
+    if asr_dtype not in ("float32", "bfloat16"):
         raise ConfigError("ASR_DTYPE must be float32 or bfloat16")
 
     return Settings(
