@@ -11,9 +11,7 @@ from __future__ import annotations
 
 import json
 import logging
-import re
 import sqlite3
-import unicodedata
 from collections.abc import Iterator
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -36,6 +34,7 @@ from db.models import (
     PriceObservationView,
     User,
 )
+from textnorm import normalize_name
 
 logger = logging.getLogger(__name__)
 
@@ -58,12 +57,6 @@ class InvalidStateError(StoreError):
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
 
-
-def normalize_name(text: str) -> str:
-    """Normalise a crop/market spelling for alias lookup (case, spaces, punctuation)."""
-    text = unicodedata.normalize("NFKC", text).casefold()
-    text = re.sub(r"[\s።፣፤፥፦!?.,;:()\[\]\"'\u200b-\u200d]+", " ", text)
-    return text.strip()
 
 
 # --------------------------------------------------------------------------- connection
@@ -180,6 +173,22 @@ def find_market(conn: sqlite3.Connection, text: str) -> Market | None:
         (normalize_name(text),),
     ).fetchone()
     return _market(row)
+
+
+def crop_alias_map(conn: sqlite3.Connection) -> dict[str, str]:
+    """Normalised alias -> crop key, for the extractor."""
+    rows = conn.execute(
+        "SELECT a.alias_norm, c.key FROM crop_aliases a JOIN crops c ON c.id = a.crop_id"
+    )
+    return {r[0]: r[1] for r in rows}
+
+
+def market_alias_map(conn: sqlite3.Connection) -> dict[str, str]:
+    """Normalised alias -> market key, for the extractor."""
+    rows = conn.execute(
+        "SELECT a.alias_norm, m.key FROM market_aliases a JOIN markets m ON m.id = a.market_id"
+    )
+    return {r[0]: r[1] for r in rows}
 
 
 def list_crops(conn: sqlite3.Connection) -> list[Crop]:

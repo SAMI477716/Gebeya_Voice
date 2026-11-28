@@ -5,8 +5,8 @@ a listing, the app proposes structured fields, **a person reviews and confirms**
 is the record saved. Buyers can search confirmed listings and see price observations with
 their source and date.
 
-> Status: **Stages 1-2 complete** (foundation and database). Services, ASR, Telegram bot,
-> Mini App and dashboard are built in later stages (see the roadmap).
+> Status: **Stages 1-3 complete** (foundation, database, text-based MVP). Speech recognition,
+> Telegram bot, Mini App and dashboard are built in later stages (see the roadmap).
 
 ## Principles
 
@@ -68,11 +68,33 @@ python scripts/check_env.py          # verifies Python, packages, ffmpeg and con
 python -m pytest                     # runs the tests
 
 python -m db.seed --demo             # create data/gebeya.db with crops, markets and labelled demo data
+python -m scripts.text_cli --demo    # try the text workflow in the terminal (no Telegram needed)
 ```
+
+### Trying the text workflow
+
+`python -m scripts.text_cli --demo` lets you type a listing (for example
+`I have 20 quintals of maize for sale in Hawassa.` or `ነጭ ጤፍ 5 ኩንታል አዳማ ገበያ 9500 ብር`),
+review the proposed fields, correct them, confirm, then search for the listing and ask for prices.
+
+### How the text MVP is organised
+
+| File | Role |
+|---|---|
+| `textnorm.py` | Folds Amharic spelling variants (ሀ/ሐ/ኀ, ሰ/ሠ, አ/ዐ, ጸ/ፀ) so matching is consistent |
+| `asr/lexicon.py` | Units, price words and Amharic number words (`ሃያ አምስት` = 25) |
+| `asr/extract_fields.py` | Proposes crop, quantity, unit, market, price, date. Unstated = missing; unclear = uncertain with choices |
+| `services/drafts.py` | Draft, review, correct, confirm or cancel. The only path to a published listing |
+| `services/listings.py` | Product discovery with honest "not recorded" answers |
+| `services/prices.py` | Price lookup with source, date and stale labelling; reviewed price entry for enumerators |
+| `services/display.py` | Bilingual wording shared by every frontend |
+
+**Needs a fluent Amharic reviewer:** the number words, unit spellings and every Amharic message
+were written by an AI assistant and have not been verified by a native speaker.
 
 ## Roadmap
 
-1. Foundation (done) 2. Database (done) 3. Text MVP 4. Speech recognition 5. Telegram bot + Mini App API
+1. Foundation (done) 2. Database (done) 3. Text MVP (done) 4. Speech recognition 5. Telegram bot + Mini App API
 6. Mini App page 7. Streamlit dashboard 8. Testing and evaluation 9. Demo
 
 ## Data and models (licence table, to be completed as resources are used)
