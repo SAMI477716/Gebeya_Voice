@@ -33,9 +33,9 @@ def render(conn: sqlite3.Connection, settings) -> None:
     cancelled = c["drafts"].get("cancelled", 0)
     decided = confirmed + cancelled
     cols = st.columns(4)
-    cols[0].metric("Waiting for the seller to review", pending)
-    cols[1].metric("Confirmed by the seller", confirmed)
-    cols[2].metric("Cancelled by the seller", cancelled)
+    cols[0].metric("Waiting for review", pending, help="Drafts the seller has not yet confirmed or cancelled.")
+    cols[1].metric("Confirmed", confirmed, help="Drafts the seller confirmed. Only these become listings.")
+    cols[2].metric("Cancelled", cancelled, help="Drafts the seller cancelled.")
     cols[3].metric("Confirmation rate", f"{confirmed / decided:.0%}" if decided else "n/a",
                    help="Confirmed drafts divided by drafts the seller has decided (confirmed or cancelled).")
     st.markdown(

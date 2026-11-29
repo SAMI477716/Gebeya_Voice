@@ -323,3 +323,10 @@ def test_open_dashboard_without_password_shows_a_warning(db_path):
     seeded(db_path)
     at = run()
     assert any("No DASHBOARD_PASSWORD" in w.value for w in at.warning)
+
+
+def test_overview_cards_use_the_short_labels(db_path):
+    seeded(db_path)
+    labels = {m.label for m in run().metric}
+    assert {"Waiting for review", "Confirmed", "Cancelled", "Confirmation rate"} <= labels
+    assert "Waiting for the seller to review" not in labels
