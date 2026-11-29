@@ -238,7 +238,8 @@ were written by an AI assistant and have not been verified by a native speaker.
 Done: foundation, database, text MVP, speech recognition, Telegram bot, Mini App, Streamlit dashboard, public website,
 hosted dashboard.
 Next: evaluate speech recognition on short market sentences recorded by native speakers, have a fluent speaker review all
-Amharic wording, write a Dockerfile and deploy the bot and Mini App to an always-on server. Ideas for newcomers are in
+Amharic wording. **Next deployment step: move the bot and Mini App from the demo machine to [Render](https://render.com)**,
+so they run always-on at a fixed address without a tunnel (a larger plan is needed for voice recognition). Ideas for newcomers are in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Contributing
