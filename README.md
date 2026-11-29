@@ -360,7 +360,8 @@ a **fixed HTTPS address** for the Mini App, and secrets as environment variables
 | **Container platform** (Railway, Render, Fly.io) | Handles HTTPS and restarts | A persistent disk and 8 GB RAM cost more; most deploy from GitHub, so the repo would need mirroring there |
 | **Hugging Face Spaces (Docker)** | Free CPU tier with plenty of RAM, stable `hf.space` address, good for a hackathon demo | Free Spaces sleep when idle and lose the disk on restart unless storage is paid for |
 | **Your own computer** with a Cloudflare named tunnel | Free | Only works while the computer is on and online |
-| **Vercel, Netlify, other serverless hosts** | | **Not suitable:** they run short functions, not an always-on bot with a model and a local database |
+| **Vercel, Netlify, other serverless hosts** | | **Not suitable:** they run short functions, not an always-on bot with a model and a local database, and not the Streamlit dashboard, which needs a live connection |
+| **Streamlit Community Cloud** (dashboard only) | Free, deploys from GitHub, uses the slim `app/requirements.txt` | Its database is separate from the bot's (demo data only), sleeps when idle. Steps: [docs/APP_OVERVIEW.md](docs/APP_OVERVIEW.md#hosting-the-dashboard-online-not-on-vercel) |
 
 Prices and free-tier terms change, so check each provider's current terms. Host the speech model yourself: do not
 send private user audio to a third-party speech service. Before going public also: turn on the submission allowlist,

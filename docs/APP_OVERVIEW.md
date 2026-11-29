@@ -177,6 +177,31 @@ streamlit run app/main.py        # then open http://127.0.0.1:8743
 For a quick demo on another device, run a second tunnel to port 8743 the same way as for the Mini App
 (`cloudflared tunnel --url http://127.0.0.1:8743`). The address is temporary and changes each time.
 
+### Hosting the dashboard online (not on Vercel)
+
+Vercel cannot run the dashboard. Streamlit is a long-running Python server that keeps a live connection open to the
+browser, and Vercel only runs short, stateless functions. Use a host that can run a Python process, for example
+**Streamlit Community Cloud** (free, deploys from GitHub):
+
+1. Sign in at <https://share.streamlit.io> with the GitHub account that owns the repository and allow access to it.
+2. Choose **Create app**, then **Deploy a public app from GitHub**. Repository `SAMI477716/Gebeya_Voice`, branch `main`,
+   main file path `app/main.py`.
+3. Open **Advanced settings**, pick Python 3.12 and paste these into **Secrets**:
+
+   ```toml
+   DASHBOARD_PASSWORD = "choose-a-strong-password"
+   DASHBOARD_SEED_DEMO = "1"
+   ```
+
+4. Press **Deploy**. The host installs `app/requirements.txt` (only Streamlit, pandas and python-dotenv, not the speech
+   model) and gives you an address ending in `.streamlit.app`.
+
+What to expect: the hosted dashboard has **its own database**, filled with the labelled DEMO data on first start
+(`DASHBOARD_SEED_DEMO`). It does **not** show the live bot's data, because the bot's SQLite file lives on the machine
+that runs the bot. Anything recorded in the hosted dashboard is lost when the host restarts it. Free apps go to sleep
+after a period without visitors and wake up when opened. To see real data, run the dashboard on the same machine as the
+bot (`streamlit run app/main.py`). Always set a password before the address is public.
+
 ## Data model highlights
 
 The schema is in [`db/schema.sql`](../db/schema.sql).

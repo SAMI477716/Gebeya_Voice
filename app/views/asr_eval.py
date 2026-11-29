@@ -37,7 +37,7 @@ def render(conn, settings) -> None:
             "Model": d.get("model_id"),
             "Precision": d["sample"].get("dtype") or "float32",
             "Clips": folded["n_clips"],
-            "Chunk (s)": d["sample"].get("chunk_seconds") or "-",
+            "Chunk (s)": f'{d["sample"]["chunk_seconds"]:g}' if d["sample"].get("chunk_seconds") else "-",
             "WER": _pct(folded["wer"]),
             "CER": _pct(folded["cer"]),
             "Real-time factor": s["real_time_factor"],

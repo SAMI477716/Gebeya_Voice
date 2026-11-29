@@ -1,0 +1,5 @@
+# Lean dependencies for hosting only the dashboard (for example on Streamlit Community Cloud).
+# The bot and the speech model need the full requirements.txt in the project root.
+streamlit>=1.40
+pandas>=2.0
+python-dotenv>=1.0

@@ -66,6 +66,7 @@ class Settings:
     hf_token: str | None = field(default=None, repr=False)
     leyu_api_key: str | None = field(default=None, repr=False)
     dashboard_password: str | None = field(default=None, repr=False)
+    dashboard_seed_demo: bool = False
     asr_model_id: str = DEFAULT_ASR_MODEL_ID
     asr_dtype: str = DEFAULT_ASR_DTYPE
     database_path: Path = PROJECT_ROOT / DEFAULT_DATABASE_PATH
@@ -87,6 +88,7 @@ class Settings:
             "hf_token": mask_secret(self.hf_token),
             "leyu_api_key": mask_secret(self.leyu_api_key),
             "dashboard_password": mask_secret(self.dashboard_password),
+            "dashboard_seed_demo": str(self.dashboard_seed_demo).lower(),
             "asr_model_id": self.asr_model_id,
             "asr_dtype": self.asr_dtype,
             "database_path": str(self.database_path),
@@ -135,6 +137,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         hf_token=_clean(os.getenv("HF_TOKEN")),
         leyu_api_key=_clean(os.getenv("LEYU_API_KEY")),
         dashboard_password=_clean(os.getenv("DASHBOARD_PASSWORD")),
+        dashboard_seed_demo=(_clean(os.getenv("DASHBOARD_SEED_DEMO")) or "").lower() in ("1", "true", "yes", "on"),
         asr_model_id=_clean(os.getenv("ASR_MODEL_ID")) or DEFAULT_ASR_MODEL_ID,
         asr_dtype=asr_dtype,
         database_path=db_path,

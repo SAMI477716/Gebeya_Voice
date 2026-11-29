@@ -187,6 +187,7 @@ def test_speech_page_shows_results_and_caveat(db_path, monkeypatch, tmp_path):
     assert not at.exception
     assert "not as the accuracy" in text_of(at)
     assert at.dataframe[0].value["WER"].iloc[0] == "50.0%"
+    assert at.dataframe[0].value["Chunk (s)"].iloc[0] == "30"
     assert len(at.dataframe[0].value) == 1
 
 
@@ -278,3 +279,22 @@ def test_chart_labels_are_friendly():
 
     assert pretty({"miniapp": 2, "telegram": 1, "odd_key": 3}, CHANNEL_NAMES) == {
         "Mini App": 2, "Telegram bot": 1, "Odd Key": 3}
+
+
+def test_hosted_demo_database_is_filled_only_when_asked(db_path, monkeypatch):
+    at = AppTest.from_file(MAIN, default_timeout=30).run()
+    assert "db.seed" in text_of(at)
+    monkeypatch.setenv("DASHBOARD_SEED_DEMO", "1")
+    at = AppTest.from_file(MAIN, default_timeout=30).run()
+    assert not at.exception
+    assert int({m.label: m.value for m in at.metric}["Published listings"]) >= 1
+    with store.open_db(db_path) as conn:
+        assert store.list_crops(conn)
+        assert conn.execute("SELECT COUNT(*) FROM listings WHERE is_demo = 0").fetchone()[0] == 0
+
+
+def test_dashboard_has_its_own_slim_requirements():
+    reqs = (Path(MAIN).parent / "requirements.txt").read_text(encoding="utf-8").lower()
+    assert "streamlit" in reqs and "pandas" in reqs
+    for heavy in ("torch", "transformers", "aiogram", "librosa"):
+        assert heavy not in reqs

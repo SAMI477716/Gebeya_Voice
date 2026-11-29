@@ -19,7 +19,7 @@ from app.auth import password_ok  # noqa: E402
 from app.style import CSS, hero  # noqa: E402
 from app.views import asr_eval, listings, overview, prices  # noqa: E402
 from config import load_settings  # noqa: E402
-from db import store  # noqa: E402
+from db import seed, store  # noqa: E402
 
 PAGES = {
     "Overview · አጠቃላይ": overview,
@@ -72,6 +72,10 @@ def main() -> None:
     st.sidebar.caption("Demo data is labelled DEMO. Nothing here is a live market figure.")
 
     with store.open_db(settings.database_path) as conn:
+        if settings.dashboard_seed_demo and not store.list_crops(conn):
+            # For a hosted demo with a fresh, empty database (see docs/APP_OVERVIEW.md). Rows are labelled DEMO.
+            seed.seed_reference(conn)
+            seed.seed_demo(conn)
         if page != SPEECH_PAGE and not store.list_crops(conn):
             st.warning("The database has no crops or markets yet. "
                        "Run `python -m db.seed --demo` in the project folder, then reload this page.")
