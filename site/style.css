@@ -1,0 +1,26 @@
+:root { --green: #1b4332; --green2: #2d6a4f; --amber: #d97706; --sand: #fbf8f1; --sand2: #f0ebe0; --ink: #1f2937; --muted: #6b7280; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 16px/1.6 system-ui, "Segoe UI", "Noto Sans Ethiopic", "Nyala", sans-serif; color: var(--ink); background: var(--sand); }
+a { color: var(--green2); }
+.wrap { max-width: 980px; margin: 0 auto; padding: 0 20px; }
+header.hero { background: linear-gradient(135deg, var(--green), var(--green2)); color: #fff; padding: 56px 0 48px; }
+.hero h1 { margin: 0 0 6px; font-size: clamp(2rem, 5vw, 3rem); line-height: 1.15; }
+.hero p { margin: 8px 0 0; max-width: 40rem; font-size: 1.1rem; opacity: .95; }
+.cta { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 26px; }
+.btn { display: inline-block; padding: 13px 22px; border-radius: 12px; font-weight: 700; text-decoration: none; }
+.btn.primary { background: var(--amber); color: #fff; }
+.btn.ghost { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.5); }
+section { padding: 40px 0 8px; }
+h2 { color: var(--green); margin: 0 0 14px; }
+.grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.card { background: #fff; border-radius: 16px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.card h3 { margin: 0 0 6px; color: var(--green); }
+.qr { background: #fff; border-radius: 16px; padding: 12px; width: 190px; height: 190px; }
+.qr img { width: 100%; height: 100%; display: block; }
+.notice { background: #fff3d6; color: #7a4b00; border-radius: 12px; padding: 14px 18px; margin: 22px 0 0; }
+.shots { display: grid; gap: 18px; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); align-items: start; }
+.shots figure { margin: 0; }
+.shots img { width: 100%; height: auto; border-radius: 16px; border: 1px solid var(--sand2); box-shadow: 0 2px 8px rgba(0,0,0,.1); }
+.shots figcaption { text-align: center; color: var(--muted); font-size: .9rem; margin-top: 8px; }
+ol, ul { padding-left: 1.25rem; }
+footer { margin-top: 48px; padding: 24px 0 40px; background: var(--sand2); color: var(--muted); font-size: .92rem; }
