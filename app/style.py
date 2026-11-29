@@ -65,6 +65,10 @@ h2, h3 { color: #1b4332; }
 [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) { background: #d3e8da; font-weight: 700; }
 [data-testid="stSidebar"] [role="radiogroup"] label > div:first-child { display: none; }
 
+.gv-user { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #e6e0d2; border-radius:12px; padding:8px 12px; margin:2px 0 10px; }
+.gv-user .gv-avatar { width:34px; height:34px; flex:0 0 34px; border-radius:50%; background:#1b4332; color:#fff; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.gv-user small { display:block; color:#52606d; font-size:.72rem; line-height:1.1; }
+.gv-user b { color:#1b4332; line-height:1.25; overflow-wrap:anywhere; }
 .gv-note { background:#e0f0ff; border-radius:10px; padding:10px 14px; margin:6px 0 14px; color:#12466e; }
 .gv-warn { background:#fff3d6; border-radius:10px; padding:10px 14px; margin:6px 0 14px; color:#7a4b00; }
 .gv-login { text-align: center; margin: 7vh auto 8px; max-width: 420px; }
@@ -110,3 +114,9 @@ def hero(title: str, subtitle: str = "", pill: str = "") -> str:
 def pretty(counts: dict[str, int], names: dict[str, str]) -> dict[str, int]:
     """Friendly labels for chart axes; unknown keys are shown as they are."""
     return {names.get(key, key.replace("_", " ").title()): value for key, value in counts.items()}
+
+
+def user_chip(name: str) -> str:
+    name = (name or "").strip() or "Dashboard operator"
+    return ('<div class="gv-user"><div class="gv-avatar">' + html.escape(name[:1].upper()) + '</div><div>'
+            '<small>Signed in as · የገቡት</small><b>' + html.escape(name) + '</b></div></div>')
