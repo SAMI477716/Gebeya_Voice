@@ -13,7 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
-import resource
+import sys
 import time
 from collections import defaultdict
 from dataclasses import asdict, dataclass
@@ -117,8 +117,19 @@ def summarise(results: list[ClipResult]) -> dict:
         "total_audio_s": round(audio, 1), "total_runtime_s": round(runtime, 1),
         "real_time_factor": round(runtime / audio, 3) if audio else None,
         "multi_chunk_clips": sum(1 for r in results if r.n_chunks > 1),
-        "peak_rss_mb": round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 0),
+        "peak_rss_mb": peak_memory_mb(),
     }
+
+
+def peak_memory_mb() -> float | None:
+    """Peak memory of this process in MB, or None where the platform cannot report it (Windows)."""
+    try:
+        import resource
+    except ImportError:
+        return None
+    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
+    divisor = 1024 * 1024 if sys.platform == "darwin" else 1024  # macOS reports bytes, Linux kilobytes
+    return round(peak / divisor, 0)
 
 
 def main() -> None:

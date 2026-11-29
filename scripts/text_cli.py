@@ -9,6 +9,7 @@ It uses the same services as the Telegram bot, Mini App and dashboard will use.
 from __future__ import annotations
 
 import argparse
+import sys
 
 from config import load_settings
 from db import seed, store
@@ -78,6 +79,9 @@ def price(conn, stale_after_days: int) -> None:
 
 
 def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")  # Amharic when output is redirected on Windows
     parser = argparse.ArgumentParser()
     parser.add_argument("--demo", action="store_true", help="add labelled demo data first")
     args = parser.parse_args()

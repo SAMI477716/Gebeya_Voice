@@ -107,6 +107,19 @@ Copy the printed `https://....trycloudflare.com` address into `.env` as `MINIAPP
 every time the tunnel restarts; when it does, update `.env`, restart the bot and send `/app` again (old buttons
 keep the old address).
 
+### Windows notes
+
+The project is written to run on Windows, macOS and Linux (paths use `pathlib`, every file is read and written
+as UTF-8, audio is converted with the bundled ffmpeg, and the bot needs no Unix-only features). It is developed and
+tested on Linux; the Windows-specific risks were checked in the code and covered by tests where possible, but the full
+app has **not** been run on a Windows computer yet. If you hit a Windows-only problem, please report it.
+
+- Use PowerShell or Windows Terminal. Amharic text displays correctly there; the old `cmd.exe` window may not.
+- The first model download may print a warning about symlinks. It is harmless (it only uses more disk space);
+  turning on Windows "Developer Mode" removes it.
+- A project path with spaces (for example `Saturday Hackaton`) is fine.
+- The speech benchmark (`python -m eval.run_asr_eval`) cannot report peak memory on Windows and shows it as empty.
+
 ### If something goes wrong
 
 | Symptom | What to try |

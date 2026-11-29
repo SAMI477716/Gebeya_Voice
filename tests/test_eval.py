@@ -113,3 +113,13 @@ def test_repo_id_and_unknown_dialect():
     assert repo_id("shewa") == "leyu-amharic/leyu-amharic-shewa-dialect"
     with pytest.raises(ValueError):
         repo_id("klingon")
+
+
+def test_peak_memory_is_none_where_the_resource_module_does_not_exist(monkeypatch):
+    import sys
+
+    from eval import run_asr_eval
+
+    assert isinstance(run_asr_eval.peak_memory_mb(), float)
+    monkeypatch.setitem(sys.modules, "resource", None)  # what Windows looks like to `import resource`
+    assert run_asr_eval.peak_memory_mb() is None

@@ -318,3 +318,20 @@ async def test_all_static_assets_load_with_script_mime_types(client):
         response = await client.get(path)
         assert response.status == 200, path
     assert "javascript" in (await client.get("/static/js/main.js")).headers["Content-Type"]
+
+
+async def test_script_types_do_not_depend_on_the_operating_system(make_client, monkeypatch):
+    from mimetypes import MimeTypes
+
+    from aiohttp import web_fileresponse
+
+    # Some Windows machines map these to text/plain in the registry, and aiohttp reads that.
+    broken = MimeTypes()
+    for extension in (".js", ".css", ".html"):
+        broken.add_type("text/plain", extension)
+    monkeypatch.setattr(web_fileresponse, "CONTENT_TYPES", broken)
+    client = await make_client()
+    assert (await client.get("/static/js/main.js")).headers["Content-Type"].startswith("text/javascript")
+    assert (await client.get("/static/js/screens/home.js")).headers["Content-Type"].startswith("text/javascript")
+    assert (await client.get("/static/css/app.css")).headers["Content-Type"].startswith("text/css")
+    assert (await client.get("/")).headers["Content-Type"].startswith("text/html")

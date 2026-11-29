@@ -15,6 +15,22 @@ logger = logging.getLogger(__name__)
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
 
+# Browsers refuse module scripts that are not served as JavaScript, and on Windows the system
+# registry can map .js to text/plain (aiohttp reads it). Set the types explicitly instead.
+STATIC_TYPES = {
+    ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css",
+    ".html": "text/html", ".svg": "image/svg+xml", ".json": "application/json",
+}
+
+
+async def set_static_types(request: web.Request, response: web.StreamResponse) -> None:
+    if not isinstance(response, web.FileResponse):
+        return
+    content_type = STATIC_TYPES.get(Path(request.path).suffix.lower()) if request.path != "/" else "text/html"
+    if content_type:
+        charset = "; charset=utf-8" if content_type.startswith("text/") else ""
+        response.headers["Content-Type"] = content_type + charset
+
 
 async def index(request: web.Request) -> web.StreamResponse:
     return web.FileResponse(STATIC_DIR / "index.html")
@@ -30,6 +46,7 @@ def create_app(runtime: Runtime, dev_init_data: str | None = None) -> web.Applic
     if dev_init_data:
         app[DEV_INIT_DATA] = dev_init_data
     app.on_response_prepare.append(add_security_headers)
+    app.on_response_prepare.append(set_static_types)
     app.add_routes(routes)
     app.router.add_get("/", index)
     app.router.add_static("/static/", STATIC_DIR, follow_symlinks=False, show_index=False)
