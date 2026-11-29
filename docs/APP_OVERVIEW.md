@@ -123,7 +123,7 @@ dashboard all go through it. Nothing is saved or published without that explicit
 | Shared services (`services/`) | Drafts, listings, prices, voice, rate limiting. Same rules for every frontend | Inside the same process |
 | Speech and extraction (`audio/`, `asr/`) | ffmpeg conversion, the speech model, rule-based extraction | Inside the same process |
 | Database (`db/`) | SQLite, one file | The project machine, `data/gebeya.db` |
-| Operator dashboard (`app/`) | Streamlit: overview, listings, prices, speech evaluation. Optional password | The project machine, localhost only, port 8743 |
+| Operator dashboard (`app/`) | Streamlit: overview, listings, prices, speech evaluation. Optional password | The project machine, localhost only, port 8743 (see [The operator dashboard](#the-operator-dashboard-streamlit)) |
 | Launcher site (`site/`) | Static HTML and CSS | Vercel, deployed from the GitHub `main` branch |
 | Tunnel | A free Cloudflare quick tunnel that gives the Mini App an HTTPS address | The project machine, temporary |
 
@@ -135,6 +135,43 @@ tunnel stops or restarts, the old address no longer works and Cloudflare shows *
 "failed to load" or "couldn't connect"). The bot chat itself keeps working while the bot process runs because it does
 not use the tunnel. To recover, send `/app` to the bot and tap the **new** button (old buttons keep the old address).
 A permanent fix needs an always-on host with a fixed HTTPS address (see "Deploying publicly" in the README).
+
+## The operator dashboard (Streamlit)
+
+The dashboard is the **operator's window** into the pilot. It is for the people running or judging the project, not for
+sellers or buyers, who only ever use the bot and the Mini App. It is optional: the bot and the Mini App work the same
+whether or not it is running. It is not the start point and it is not the Vercel site.
+
+**What it is for**
+- Show evidence instead of claims: how many drafts were started, how many became confirmed listings, which prices are
+  recorded and how old they are, and how accurate the speech model really is.
+- Let an operator look at the data and record price observations without opening the database file.
+- Keep the project honest: demo rows are labelled, old prices are labelled outdated, and the speech page states what the
+  accuracy numbers do and do not measure.
+
+**Pages**
+
+| Page | What it shows |
+|---|---|
+| Overview (አጠቃላይ) | Counts of published and withdrawn listings, confirmed price observations and the draft-to-confirmation funnel |
+| Listings (ዝርዝሮች) | Confirmed listings with the seller's asking price, kept apart from market prices; demo rows labelled |
+| Market prices (ዋጋዎች) | Recorded price observations with source, date, market and unit. An operator can record a new one, then confirm or reject it; buyers see nothing until it is confirmed |
+| Speech evaluation (ግምገማ) | Word and character error rates from `eval/run_asr_eval`, with the caveat about the test data |
+
+**What it does not show:** Telegram IDs and voice transcripts.
+
+**How it works.** It is a separate Streamlit process (`app/`) that reads the same SQLite database as the bot and uses
+the same `services/` code, so the numbers match what users see. It listens on `127.0.0.1:8743`, which means only the
+machine it runs on can open it. Setting `DASHBOARD_PASSWORD` in `.env` adds a password screen. If you ever put it on a
+public address (for example a temporary tunnel for a demo), always set a password first; with no password it is open
+to anyone who has the link.
+
+```bash
+streamlit run app/main.py        # then open http://127.0.0.1:8743
+```
+
+For a quick demo on another device, run a second tunnel to port 8743 the same way as for the Mini App
+(`cloudflared tunnel --url http://127.0.0.1:8743`). The address is temporary and changes each time.
 
 ## Data model highlights
 

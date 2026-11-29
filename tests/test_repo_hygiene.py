@@ -69,3 +69,4 @@ def test_app_overview_is_linked_and_states_the_start_point():
     assert "docs/APP_OVERVIEW.md" in readme
     assert "@GebeyaVoiceBot" in overview and "not the Vercel link" in overview
     assert "hosts **no bot logic, no Mini App and no data**" in overview
+    assert "## The operator dashboard (Streamlit)" in overview and "DASHBOARD_PASSWORD" in overview
