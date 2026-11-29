@@ -298,3 +298,28 @@ def test_dashboard_has_its_own_slim_requirements():
     assert "streamlit" in reqs and "pandas" in reqs
     for heavy in ("torch", "transformers", "aiogram", "librosa"):
         assert heavy not in reqs
+
+
+def test_shared_streamlit_config_sets_no_server_address_or_port():
+    import tomllib
+
+    config = tomllib.loads((Path(MAIN).parents[1] / ".streamlit" / "config.toml").read_text(encoding="utf-8"))
+    server = config.get("server", {})
+    assert "port" not in server and "address" not in server  # a fixed port breaks Streamlit Cloud's health check
+
+
+def test_dashboard_launcher_stays_on_this_computer_by_default(monkeypatch):
+    from scripts import dashboard
+
+    monkeypatch.delenv("DASHBOARD_HOST", raising=False)
+    monkeypatch.delenv("DASHBOARD_PORT", raising=False)
+    cmd = dashboard.build_command()
+    assert cmd[cmd.index("--server.address") + 1] == "127.0.0.1"
+    assert cmd[cmd.index("--server.port") + 1] == "8743"
+    assert cmd[cmd.index("run") + 1].replace("\\", "/").endswith("app/main.py")
+
+
+def test_open_dashboard_without_password_shows_a_warning(db_path):
+    seeded(db_path)
+    at = run()
+    assert any("No DASHBOARD_PASSWORD" in w.value for w in at.warning)

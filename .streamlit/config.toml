@@ -1,6 +1,6 @@
+# No server address or port here on purpose: hosting platforms expect the defaults. Locally use
+# `python -m scripts.dashboard`, which keeps the dashboard on this computer only (127.0.0.1:8743).
 [server]
-address = "127.0.0.1"
-port = 8743
 headless = true
 
 [client]

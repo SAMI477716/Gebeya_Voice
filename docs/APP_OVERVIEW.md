@@ -171,7 +171,7 @@ public address (for example a temporary tunnel for a demo), always set a passwor
 to anyone who has the link.
 
 ```bash
-streamlit run app/main.py        # then open http://127.0.0.1:8743
+python -m scripts.dashboard      # then open http://127.0.0.1:8743
 ```
 
 For a quick demo on another device, run a second tunnel to port 8743 the same way as for the Mini App
@@ -200,7 +200,7 @@ What to expect: the hosted dashboard has **its own database**, filled with the l
 (`DASHBOARD_SEED_DEMO`). It does **not** show the live bot's data, because the bot's SQLite file lives on the machine
 that runs the bot. Anything recorded in the hosted dashboard is lost when the host restarts it. Free apps go to sleep
 after a period without visitors and wake up when opened. To see real data, run the dashboard on the same machine as the
-bot (`streamlit run app/main.py`). Always set a password before the address is public.
+bot (`python -m scripts.dashboard`). Always set a password before the address is public.
 
 ## Data model highlights
 
@@ -253,7 +253,7 @@ pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.o
 cp .env.example .env                 # add TELEGRAM_BOT_TOKEN and HF_TOKEN
 python -m db.seed --demo             # database with labelled demo data
 python -m bot                        # the bot and the Mini App server
-streamlit run app/main.py            # optional operator dashboard on http://127.0.0.1:8743
+python -m scripts.dashboard          # optional operator dashboard on http://127.0.0.1:8743
 python -m scripts.dev_miniapp --fake-voice   # Mini App in a browser, no Telegram needed
 python -m pytest                     # tests
 ```

@@ -1,7 +1,7 @@
 """Gebeya Voice dashboard (Streamlit).
 
-Run from the project folder:  streamlit run app/main.py
-It listens on this computer only (see .streamlit/config.toml).
+Run from the project folder:  python -m scripts.dashboard   (this computer only, http://127.0.0.1:8743)
+Hosts such as Streamlit Community Cloud run `app/main.py` directly.
 """
 
 from __future__ import annotations
@@ -58,6 +58,10 @@ def main() -> None:
     settings = load_settings()
     if not _gate(settings):
         return
+    if not settings.dashboard_password and st.get_option("server.address") not in ("127.0.0.1", "localhost"):
+        st.warning("No DASHBOARD_PASSWORD is set and this dashboard may be reachable from other devices. "
+                   "Anyone who can open this page can record prices. Set a password, or start it with "
+                   "`python -m scripts.dashboard`.")
 
     st.sidebar.title("ገበያ ድምፅ")
     st.sidebar.caption("Gebeya Voice · pilot dashboard")
