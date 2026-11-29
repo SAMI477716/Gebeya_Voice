@@ -2,7 +2,7 @@
 
 from services.display import Message
 
-BTN_SELL = "ልሸጥ · Sell"
+BTN_SELL = "ምርት ለመሸጥ · Sell"
 BTN_FIND = "ምርት ፈልግ · Find"
 BTN_PRICE = "ዋጋ · Prices"
 BTN_MINE = "የእኔ ዝርዝሮች · My listings"
@@ -20,8 +20,8 @@ HELP = Message(
     "- Prices: see the latest recorded price\n"
     "- My listings: see or withdraw your listings\n"
     "/app opens the Mini App, /cancel stops what you are doing.",
-    "በአዝራሮቹ ይምረጡ፦\n"
-    "- ልሸጥ፦ የሚሸጡትን በድምፅ ወይም በጽሑፍ ይላኩ\n"
+    "በአዝራሮቹ(በButton) ይምረጡ፦\n"
+    "- ምርት ለመሸጥ፦ የሚሸጡትን በድምፅ ወይም በጽሑፍ ይላኩ\n"
     "- ምርት ፈልግ፦ በአንድ ገበያ ውስጥ ሰብል ይፈልጉ\n"
     "- ዋጋ፦ የመጨረሻውን የተመዘገበ ዋጋ ይመልከቱ\n"
     "- የእኔ ዝርዝሮች፦ ዝርዝሮችዎን ይመልከቱ ወይም ያስወግዱ\n"
@@ -64,7 +64,7 @@ VOICE_FAILED = Message("I could not use that voice message. Please try again or 
 TOO_FAST = Message("Too many voice messages. Please wait a minute.", "ብዙ የድምፅ መልዕክቶች ተልከዋል። እባክዎ ትንሽ ይጠብቁ።")
 SOMETHING_WRONG = Message("Something went wrong. Please try again.", "ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።")
 FIX_VALUES = Message("Some values need fixing:", "አንዳንድ ዋጋዎች መስተካከል አለባቸው፦")
-NO_LISTINGS = Message("You have no listings yet. Tap Sell to add one.", "እስካሁን ዝርዝር የለዎትም። ለመጨመር «ልሸጥ» ይጫኑ።")
+NO_LISTINGS = Message("You have no listings yet. Tap Sell to add one.", "እስካሁን ዝርዝር የለዎትም። ለመጨመር «ምርት ለመሸጥ» ይጫኑ።")
 YOUR_LISTINGS = Message("Your listings:", "የእርስዎ ዝርዝሮች፦")
 WITHDRAW_ASK = Message("Withdraw this listing? Buyers will no longer find it.",
                        "ይህ ዝርዝር ይወገድ? ገዢዎች ከዚያ በኋላ አያገኙትም።")

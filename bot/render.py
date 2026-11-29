@@ -21,6 +21,7 @@ def main_menu() -> ReplyKeyboardMarkup:
         keyboard=[[KeyboardButton(text=texts.BTN_SELL), KeyboardButton(text=texts.BTN_FIND)],
                   [KeyboardButton(text=texts.BTN_PRICE), KeyboardButton(text=texts.BTN_MINE)]],
         resize_keyboard=True,
+        is_persistent=True,
     )
 
 

@@ -68,6 +68,8 @@ async function boot() {
     openFullScreen();
     if (tg.BackButton) tg.BackButton.onClick(() => history.back());
     try { tg.setHeaderColor("#1b4332"); } catch { /* older Telegram versions */ }
+    // The app never asks Telegram to confirm closing; make that explicit.
+    try { if (tg.disableClosingConfirmation) tg.disableClosingConfirmation(); } catch { /* older Telegram versions */ }
   }
   setInitData(tg && tg.initData);
   if (!hasInitData()) {

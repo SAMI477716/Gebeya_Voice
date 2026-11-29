@@ -18,9 +18,10 @@ from services.runtime import Runtime
 
 logger = logging.getLogger(__name__)
 
+MENU_BUTTON_TEXT = "Launch the Gebeya Mini-app"
 COMMANDS = [
     BotCommand(command="start", description="Start / ጀምር"),
-    BotCommand(command="sell", description="Sell / ልሸጥ"),
+    BotCommand(command="sell", description="Sell / ምርት ለመሸጥ"),
     BotCommand(command="find", description="Find products / ምርት ፈልግ"),
     BotCommand(command="price", description="Prices / ዋጋ"),
     BotCommand(command="mylistings", description="My listings / የእኔ ዝርዝሮች"),
@@ -66,7 +67,7 @@ async def configure_bot(bot: Bot, settings: Settings) -> None:
     await bot.set_my_commands(COMMANDS_AM, language_code="am")
     if settings.miniapp_public_url:
         await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
-            text="Gebeya", web_app=WebAppInfo(url=settings.miniapp_public_url)))
+            text=MENU_BUTTON_TEXT, web_app=WebAppInfo(url=settings.miniapp_public_url)))
 
 
 async def run(settings: Settings, with_miniapp: bool = True) -> None:

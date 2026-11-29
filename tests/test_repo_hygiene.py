@@ -55,3 +55,9 @@ def test_launcher_page_links_to_the_bot_and_loads_only_local_assets():
             continue
         assert (ROOT / "site" / reference).is_file(), reference
     assert "<script" not in html
+
+
+def test_mini_app_never_enables_closing_confirmation():
+    js = (ROOT / "miniapp" / "static" / "js" / "main.js").read_text(encoding="utf-8")
+    assert "disableClosingConfirmation" in js
+    assert "enableClosingConfirmation" not in js

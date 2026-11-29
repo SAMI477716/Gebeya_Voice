@@ -58,6 +58,30 @@ async def test_start_shows_welcome_and_menu(env):
     assert "ገበያ ድምፅ" in env.session.last_text() and "Nothing is saved until you confirm" in env.session.last_text()
     labels = [b.text for row in env.session.last_markup().keyboard for b in row]
     assert labels == [texts.BTN_SELL, texts.BTN_FIND, texts.BTN_PRICE, texts.BTN_MINE]
+    assert labels[0] == "ምርት ለመሸጥ · Sell"
+    assert env.session.last_markup().is_persistent is True
+    assert env.session.last_markup().resize_keyboard is True
+
+
+def test_old_sell_label_is_gone_from_user_facing_amharic():
+    from bot.main import COMMANDS
+
+    everything = " ".join([texts.BTN_SELL, texts.HELP.am, texts.NO_LISTINGS.am] + [c.description for c in COMMANDS])
+    assert "ልሸጥ" not in everything
+    assert "ምርት ለመሸጥ" in texts.HELP.am and "(በButton)" in texts.HELP.am
+    assert next(c for c in COMMANDS if c.command == "sell").description == "Sell / ምርት ለመሸጥ"
+
+
+async def test_configure_bot_sets_the_launch_menu_button_and_commands(tmp_path, transcriber):
+    from aiogram.methods import SetChatMenuButton, SetMyCommands
+    from bot.main import configure_bot
+
+    env = Env(tmp_path, transcriber, public_url="https://example.trycloudflare.com")
+    await configure_bot(env.bot, env.settings)
+    button = env.session.sent(SetChatMenuButton)[0].menu_button
+    assert button.text == "Launch the Gebeya Mini-app"
+    assert button.web_app.url == "https://example.trycloudflare.com"
+    assert len(env.session.sent(SetMyCommands)) == 2
 
 
 async def test_plain_text_without_a_mode_points_to_the_menu_and_saves_nothing(env):
