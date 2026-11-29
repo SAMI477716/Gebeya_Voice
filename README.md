@@ -188,47 +188,6 @@ Python program. A static website and an operator dashboard are deployed separate
   the hosted dashboard has its own demo database and is not connected to the bot's data.
 
 
-### Configuration
-
-Copy `.env.example` to `.env` and fill in only what you need. **Never commit `.env`**; it is ignored by git.
-
-| Variable | Needed for | Meaning |
-|---|---|---|
-| `TELEGRAM_BOT_TOKEN` | Bot and Mini App | Token from @BotFather |
-| `HF_TOKEN` | Speech model download | Hugging Face read token (public models also work without it) |
-| `MINIAPP_PUBLIC_URL` | Mini App in Telegram | Public HTTPS address of the Mini App server (for example from a tunnel) |
-| `MINIAPP_HOST`, `MINIAPP_PORT` | Optional | Where the Mini App server listens (default `127.0.0.1:8742`) |
-| `ASR_MODEL_ID`, `ASR_DTYPE` | Optional | Speech model and precision (default `BuzzASR/amharic`, `bfloat16`) |
-| `DASHBOARD_PASSWORD` | Dashboard | Password for the operator dashboard. Always set one before exposing it |
-| `DASHBOARD_SEED_DEMO` | Hosted dashboard | `1` fills an empty database with the labelled demo data on first start |
-| `DATABASE_PATH` | Optional | SQLite file (default `data/gebeya.db`) |
-| `DEMO_ALLOWED_TELEGRAM_IDS` | Optional | Comma-separated Telegram IDs allowed to submit listings; empty means anyone |
-| `PRICE_STALE_AFTER_DAYS` | Optional | Age after which a price is shown as outdated (default 14) |
-| `LOG_LEVEL` | Optional | `INFO` by default |
-
-
-
-
-
-
-### Speech recognition
-
-`services/voice.py` turns a voice note into a draft: ffmpeg decode, chunk (`audio/preprocess.py`),
-transcribe (`asr/transcribe.py`), then the same draft, review and confirm path as typed text.
-Audio is processed in memory, is not stored and is never sent to a third-party service; only the
-transcript is kept in the draft.
-
-```bash
-# Benchmark a model on unseen Leyu clips (downloads about 170 MB per dialect and the model)
-python -m eval.run_asr_eval --model BuzzASR/amharic --per-dialect 10 --max-clips 15 --dtype bfloat16
-python -m eval.review_sheet data/eval/<result>.json    # sheet for a fluent Amharic reviewer
-```
-
-Results and limits are in [`docs/asr_evaluation.md`](docs/asr_evaluation.md). In short: the
-small model scored about 86% WER on unseen speech, BuzzASR about 53% (24% CER), so **BuzzASR in
-bfloat16 is the default** (`ASR_MODEL_ID` and `ASR_DTYPE` in `.env`; about 4 GB of RAM). Neither has
-been tested on short market-style sentences yet.
-
 **Needs a fluent Amharic reviewer:** the number words, unit spellings and every Amharic message
 were written by an AI assistant and have not been verified by a native speaker.
 
@@ -240,16 +199,7 @@ were written by an AI assistant and have not been verified by a native speaker.
 | Operator dashboard (`app/`) | Streamlit Community Cloud, from GitHub | Main file `app/main.py`, dependencies in `app/requirements.txt`, secrets `DASHBOARD_PASSWORD` and `DASHBOARD_SEED_DEMO`. Separate demo database; sleeps when idle |
 | Telegram bot and Mini App | One demo machine | The bot connects out to Telegram. The Mini App is exposed over HTTPS through a free Cloudflare quick tunnel, whose address changes on restart, so "Error 1033" or "failed to load" means the demo machine slept or the tunnel restarted |
 
-The bot and the Mini App need an always-on process with the speech model and a persistent database, which a serverless
-host such as Vercel cannot provide. A permanent setup needs an always-on host with a fixed HTTPS address (below).
 
-
-| **Vercel, Netlify, other serverless hosts** | | **Not suitable:** they run short functions, not an always-on bot with a model and a local database, and not the Streamlit dashboard, which needs a live connection |
-| **Streamlit Community Cloud** (dashboard only) | Free, deploys from GitHub, uses the slim `app/requirements.txt` | Its database is separate from the bot's (demo data only), sleeps when idle. Steps: [docs/APP_OVERVIEW.md](docs/APP_OVERVIEW.md#hosting-the-dashboard-online-not-on-vercel) |
-
-Prices and free-tier terms change, so check each provider's current terms. Host the speech model yourself: do not
-send private user audio to a third-party speech service. Before going public also: turn on the submission allowlist,
-back up the SQLite file on a schedule, and use fresh tokens. A Dockerfile and a deployment guide are not written yet.
 
 ## Repository layout
 
