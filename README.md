@@ -243,18 +243,7 @@ were written by an AI assistant and have not been verified by a native speaker.
 The bot and the Mini App need an always-on process with the speech model and a persistent database, which a serverless
 host such as Vercel cannot provide. A permanent setup needs an always-on host with a fixed HTTPS address (below).
 
-### Hosting options
 
-Any public host must provide: a process that keeps running (the bot waits for Telegram all day), about 6 to 8 GB of
-RAM for the speech model, a **persistent disk** (the database is a file, so without one, listings vanish on restart),
-a **fixed HTTPS address** for the Mini App, and secrets as environment variables.
-
-| Option | Good | Bad |
-|---|---|---|
-| **Small VPS with 8 GB RAM** (Hetzner, DigitalOcean, Contabo, Oracle Cloud free tier) with Docker or systemd and Caddy for HTTPS. **Recommended** beyond a demo | Full control, stable address, persistent disk, cheapest for 8 GB | You manage the server; some providers need card verification |
-| **Container platform** (Railway, Render, Fly.io) | Handles HTTPS and restarts | A persistent disk and 8 GB RAM cost more; most deploy from GitHub, so the repo would need mirroring there |
-| **Hugging Face Spaces (Docker)** | Free CPU tier with plenty of RAM, stable `hf.space` address, good for a hackathon demo | Free Spaces sleep when idle and lose the disk on restart unless storage is paid for |
-| **Your own computer** with a Cloudflare named tunnel | Free | Only works while the computer is on and online |
 | **Vercel, Netlify, other serverless hosts** | | **Not suitable:** they run short functions, not an always-on bot with a model and a local database, and not the Streamlit dashboard, which needs a live connection |
 | **Streamlit Community Cloud** (dashboard only) | Free, deploys from GitHub, uses the slim `app/requirements.txt` | Its database is separate from the bot's (demo data only), sleeps when idle. Steps: [docs/APP_OVERVIEW.md](docs/APP_OVERVIEW.md#hosting-the-dashboard-online-not-on-vercel) |
 
