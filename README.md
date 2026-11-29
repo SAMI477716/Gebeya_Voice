@@ -17,6 +17,112 @@ their source and date.
 - Price observations always show source and date. Old observations are never presented as live.
 - Demo prices are labelled as demo data. They are not official.
 
+## Quick start: run the app
+
+You need **Python 3.11 to 3.13** and **git**. Check with `python --version` (on macOS/Linux, `python3 --version`).
+Open a terminal in the folder where you want the project.
+
+### 1. Get the code
+
+```bash
+git clone https://github.com/SAMI477716/Gebeya_Voice.git
+cd Gebeya_Voice
+```
+
+### 2. Install
+
+macOS / Linux / WSL:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.org/whl/cpu   # speech model; large download
+cp .env.example .env
+```
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1           # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+pip install -r requirements.txt
+pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.org/whl/cpu
+copy .env.example .env
+```
+
+### 3. Try it with no tokens at all
+
+These need no Telegram bot and no internet account. Run them first to confirm the install works.
+
+```bash
+python scripts/check_env.py          # reports what is installed and configured; ends with "RESULT: ready"
+python -m db.seed --demo             # creates the database with crops, markets and labelled DEMO data
+python -m scripts.text_cli --demo    # type a listing in the terminal, review it, confirm it, search for it
+streamlit run app/main.py            # dashboard at http://127.0.0.1:8743 (stop with Ctrl+C)
+python -m scripts.dev_miniapp --fake-voice   # Mini App screens in a browser at http://127.0.0.1:8750
+python -m pytest                     # run the tests
+```
+
+`--fake-voice` replaces speech recognition with a fixed sentence so the voice screens can be tried without
+loading the model. Leave it out to use the real model. The browser preview uses a throwaway database and a
+made-up user, so nothing real is touched.
+
+### 4. Run the Telegram bot
+
+1. In Telegram, message **@BotFather**, send `/newbot`, and copy the token it gives you.
+2. Create a read token at huggingface.co (Settings, Access Tokens).
+3. Open `.env` in a text editor and fill in these two lines (no quotes, no spaces):
+
+   ```
+   TELEGRAM_BOT_TOKEN=123456:your-token-from-botfather
+   HF_TOKEN=hf_your_token
+   ```
+
+   Optional: `DEMO_ALLOWED_TELEGRAM_IDS=` followed by your numeric Telegram ID (get it from @userinfobot) so only
+   you can submit listings. Leave `ASR_MODEL_ID` and `ASR_DTYPE` as they are; if voice feels slow on your CPU,
+   try `ASR_DTYPE=float32`.
+4. Start it:
+
+   ```bash
+   python -m db.seed --demo     # skip if you already did this
+   python -m bot
+   ```
+
+   You should see `Bot @yourbot is running`. Keep this terminal open: closing it stops the bot.
+5. In Telegram open your bot and send `/start`. Tap **Sell**, type `20 quintal maize in Adama 3800 birr`, review
+   the details, press **Confirm**, then try **Find** and **Prices**. For voice, tap **Sell** and send a voice
+   message. The first one is slow because the speech model is loading.
+
+### 5. Open the Mini App inside Telegram (optional)
+
+The Mini App needs an HTTPS address. In a **second terminal**:
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:8742      # install cloudflared first: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/
+```
+
+Copy the printed `https://....trycloudflare.com` address into `.env` as `MINIAPP_PUBLIC_URL=...`, then stop the bot
+(Ctrl+C) and start it again with `python -m bot`. Send `/app` to the bot and tap **Open**. The address changes
+every time the tunnel restarts; when it does, update `.env`, restart the bot and send `/app` again (old buttons
+keep the old address).
+
+### If something goes wrong
+
+| Symptom | What to try |
+|---|---|
+| `python: command not found` or the wrong version | Install Python 3.11 to 3.13 from python.org. On Windows tick "Add Python to PATH" |
+| PowerShell blocks `Activate.ps1` | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, try again |
+| `ModuleNotFoundError` | The virtual environment is not active. Run the activate line again, then `pip install -r requirements.txt` |
+| Bot starts but does not answer | Check the token in `.env`, that only one copy of the bot is running, and that you messaged the right bot |
+| Telegram error `Conflict: terminated by other getUpdates` | Another copy of the bot is running somewhere. Stop it |
+| Mini App says "couldn't connect" or "failed to load" | The tunnel stopped or its address changed. Restart the tunnel, update `MINIAPP_PUBLIC_URL`, restart the bot, send `/app` again |
+| Voice message fails | Run `python scripts/check_env.py`; confirm `requirements-asr.txt` was installed and `HF_TOKEN` is set; the first run downloads the model |
+| Out of memory while loading the model | It needs about 6.4 GB while loading and about 4 GB afterwards. Close other programs |
+
+Never commit `.env` or paste tokens into chat, issues or code. If a token is exposed, revoke it (`/revoke` in
+@BotFather; delete it on huggingface.co). More detail: [`docs/telegram_setup.md`](docs/telegram_setup.md).
+
 ## Architecture
 
 Three frontends, one shared backend:
@@ -102,9 +208,11 @@ change whenever the tunnel is restarted, so they are for demos only. See [Deploy
 
 ## Getting the code on your computer
 
-The repository is private and hosted on Cursor's Origin: https://cursor.com/codebase/biniyamfisseha/gebeya-voice
-(visibility can be changed in settings on that page). Clone it with the Origin CLI
-([docs](https://cursor.com/docs/origin/cli)). Use the command that matches your system.
+The public copy is on GitHub: `git clone https://github.com/SAMI477716/Gebeya_Voice.git` (see
+[Quick start](#quick-start-run-the-app)). The development copy is a private repository on Cursor's Origin:
+https://cursor.com/codebase/biniyamfisseha/gebeya-voice (visibility can be changed in settings on that page).
+Only needed if you have access to it: clone it with the Origin CLI ([docs](https://cursor.com/docs/origin/cli)),
+using the command that matches your system.
 
 **Windows (PowerShell, not WSL).** The `sh` installer does not work in PowerShell; use this one:
 
