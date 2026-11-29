@@ -1,26 +1,99 @@
 # Gebeya Voice (ገበያ ድምፅ)
 
-**A voice-first, Amharic-first assistant for agricultural product listings in Ethiopia.** A seller speaks or types
-a listing in a Telegram bot, the app proposes the details (crop, quantity, market, price), **a person reviews and
-confirms**, and only then is it saved. Buyers search confirmed listings and see recorded market prices with their
-source and date. Open source (Apache-2.0).
+[![Licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue.svg)](LICENSE)
+![Python 3.11 to 3.13](https://img.shields.io/badge/python-3.11%20to%203.13-3776ab.svg)
+![Status: pilot](https://img.shields.io/badge/status-pilot%20with%20demo%20data-orange.svg)
+![Language: Amharic first](https://img.shields.io/badge/language-Amharic%20%2B%20English-green.svg)
 
-> Built for the Open Source for Africa Hackathon. Status: a working pilot with **demo data**. See
-> [Honest status and limits](#honest-status-and-limits) before relying on anything here.
+**A voice-first, Amharic-first assistant for agricultural product listings in Ethiopia.** A seller speaks or types a
+listing in a Telegram bot, the app proposes the details (crop, quantity, market, price), **a person reviews and confirms**,
+and only then is it saved. Buyers search confirmed listings and see recorded market prices with their source and date.
 
-## Try it
+Built for the Open Source for Africa Hackathon. Open source under Apache-2.0. Status: a working pilot with **demo data**;
+please read [Limitations](#limitations) before relying on any figure.
 
-- **Website (launcher, Amharic and English):** <https://gebeya-voice.vercel.app/>. It is a static page with a QR code
-  that opens the bot. The Mini App and the bot are **not** hosted on Vercel; see
-  [Deploying publicly](#deploying-publicly).
-- **Telegram bot:** [@GebeyaVoiceBot](https://t.me/GebeyaVoiceBot). Send `/start`, tap **Sell**, and type or speak
-  `20 quintal maize in Adama 3800 birr`. The bot answers only while its server is running.
-- **Mini App:** send `/start` or `/app` to the bot and tap the **Mini App** button. It opens full screen. See
-  [How to use the Mini App](#how-to-use-the-mini-app). To preview it in a browser with no Telegram, run
-  `python -m scripts.dev_miniapp --fake-voice`.
-- **New here?** Read the [app overview](docs/APP_OVERVIEW.md): where to start (the Telegram bot, not the website),
-  what the website is for, the end-to-end flow, where each part runs and the limits.
-- **Run it yourself:** see [Quick start](#quick-start-run-the-app) (several steps need no tokens).
+## Live demo
+
+| What | Where | Notes |
+|---|---|---|
+| **Website** (Amharic and English) | <https://gebeya-voice.vercel.app/> | Public landing page on Vercel: QR code, how-to guide, screenshots. Opens the bot |
+| **Telegram bot** (start here) | [@GebeyaVoiceBot](https://t.me/GebeyaVoiceBot) | The product itself. Send `/start`. The **Mini App** opens from the bot's button |
+| **Operator dashboard** | <https://gebeyavoice-dashboard.streamlit.app/> | Streamlit app on Streamlit Community Cloud. Password protected; fully labelled demo data |
+| **Source code** | <https://github.com/SAMI477716/Gebeya_Voice> | Apache-2.0 |
+
+The bot and the Mini App answer only while the demo server is running; the website and the dashboard are hosted
+separately. The Mini App is launched from the bot (it is served by the bot's own server, not by Vercel). See
+[Deployment status](#deployment-status) and the plain-language [app overview](docs/APP_OVERVIEW.md).
+
+## Contents
+
+1. [Quick start: try the live demo](#quick-start-try-the-live-demo)
+2. [Screenshots](#screenshots)
+3. [Features](#features)
+4. [Design principles](#design-principles)
+5. [How to use the Mini App](#how-to-use-the-mini-app)
+6. [Architecture](#architecture)
+7. [Technology](#technology)
+8. [Limitations](#limitations)
+9. [Run it locally](#run-it-locally)
+10. [Developer notes](#developer-notes)
+11. [Deployment status](#deployment-status) and [hosting options](#hosting-options)
+12. [Repository layout](#repository-layout) and [documentation](#documentation)
+13. [Roadmap](#roadmap), [contributing](#contributing), [licences](#data-models-and-licences)
+
+## Quick start: try the live demo
+
+No installation is needed.
+
+1. **Open the bot.** Go to <https://gebeya-voice.vercel.app/> and scan the QR code, or open
+   [@GebeyaVoiceBot](https://t.me/GebeyaVoiceBot) in Telegram, and send `/start`.
+2. **Sell something.** Tap **ምርት ለመሸጥ · Sell**, then type or speak, for example `20 quintal maize in Adama 3800 birr`.
+   Check the proposed details and press **Confirm**. Nothing is saved before that.
+3. **Look around.** Use **Find** and **Prices**, or tap the **Mini App** button (`/app`) for the full-screen version
+   with crop photos.
+4. **See the operator view.** Open the [dashboard](https://gebeyavoice-dashboard.streamlit.app/) and sign in with the
+   password the project owner gave you. Its data is a separate demo copy and does not include what you just entered
+   in the bot.
+
+If the bot or Mini App does not respond, the demo server is offline; try again later. If the Mini App says "failed to
+load", send `/app` again and tap the new button. To run everything yourself, see [Run it locally](#run-it-locally).
+
+## Screenshots
+
+| Mini App: home | Review before saving | Recorded prices |
+|---|---|---|
+| ![Mini App home](docs/screenshots/miniapp-home.png) | ![Review screen](docs/screenshots/miniapp-review.png) | ![Prices screen](docs/screenshots/miniapp-prices.png) |
+
+| Mini App: find products | Dashboard: overview | Dashboard: speech evaluation |
+|---|---|---|
+| ![Find screen](docs/screenshots/miniapp-find.png) | ![Dashboard overview](docs/screenshots/dashboard-overview.png) | ![Speech evaluation](docs/screenshots/dashboard-speech.png) |
+
+Screenshots show demo data only. Crop photos are AI-generated illustrations, not photographs of real stock.
+
+## Features
+
+1. **Sell by voice or text.** Speech recognition and rule-based extraction propose the fields. Missing values stay
+   missing; unclear ones are flagged with choices.
+2. **Review and confirm.** The seller sees what was heard, corrects any field, and must explicitly confirm. Only then
+   does a listing exist.
+3. **Find products** by crop and market among confirmed, published listings.
+4. **Price information** from recorded observations, always with source, date, market and unit, labelled outdated when
+   old, never described as live, and kept separate from sellers' asking prices.
+5. **Three ways in:** the bot's chat menu, a full-screen Telegram Mini App, and a slash-command menu (`/start`, `/sell`,
+   `/find`, `/price`, `/mylistings`, `/app`) in English and Amharic.
+6. **Operator dashboard** (Streamlit) to review counts, listings, prices and speech-recognition results, record and
+   confirm price observations, and export CSV.
+
+Out of scope for this pilot: notifications, alerts, other languages, buyer-seller chat and payments.
+
+## Design principles
+
+- Speech recognition and extraction are only *proposals*. Nothing is saved or published without explicit confirmation.
+- Missing values (price, date, location) are never invented.
+- Seller **asking prices** and **observed market prices** are stored and shown separately.
+- Price observations always show source and date. Old observations are never presented as live.
+- Demo prices are labelled as demo data. They are not official.
+- Audio is processed in memory, never stored and never sent to a third-party service.
 
 ## How to use the Mini App
 
@@ -39,175 +112,6 @@ If it says "failed to load" or "couldn't connect", the demo server is offline or
 moment, send `/app` to the bot again and tap the **new** button (old buttons keep the old address). Crop photos are
 AI-generated illustrations, not photos of real stock.
 
-| Mini App: home | Review before saving | Recorded prices |
-|---|---|---|
-| ![Mini App home](docs/screenshots/miniapp-home.png) | ![Review screen](docs/screenshots/miniapp-review.png) | ![Prices screen](docs/screenshots/miniapp-prices.png) |
-
-| Mini App: find products | Dashboard: overview | Dashboard: speech evaluation |
-|---|---|---|
-| ![Find screen](docs/screenshots/miniapp-find.png) | ![Dashboard overview](docs/screenshots/dashboard-overview.png) | ![Speech evaluation](docs/screenshots/dashboard-speech.png) |
-
-Screenshots show demo data only.
-
-## What it does
-
-1. **Sell by voice or text.** Speech recognition and rule-based extraction propose the fields. Missing values stay
-   missing; unclear ones are flagged with choices.
-2. **Review and confirm.** The seller sees what was heard, corrects any field, and must explicitly confirm. Only then
-   does a listing exist.
-3. **Find products** by crop and market among confirmed, published listings.
-4. **Price information** from recorded observations, always with source, date, market and unit, labelled outdated when
-   old, never described as live, and kept separate from sellers' asking prices.
-5. **Operator dashboard** (Streamlit) to review counts, listings, prices and speech-recognition results.
-
-Not included (out of scope for this pilot): notifications, alerts, other languages, buyer-seller chat, payments.
-
-## Honest status and limits
-
-- **Speech accuracy is limited.** The default model ([BuzzASR/amharic](https://huggingface.co/BuzzASR/amharic)) scored about
-  **53% word error rate** (24% character error rate) on unseen, long, formal read speech from public datasets. Short market
-  sentences have **not** been measured yet. This is why every listing needs human confirmation. Details:
-  [`docs/asr_evaluation.md`](docs/asr_evaluation.md).
-- **Amharic wording is unreviewed.** All Amharic text, number words and unit spellings were written by an AI assistant and
-  have not been checked by a native speaker.
-- **Demo data.** The listings and prices are illustrative, labelled DEMO, and not official. No real market data is included.
-- **Tested manually only by the project owner in Telegram.** Automated tests (over 340) cover the logic, the web API, the
-  bot flows (with a simulated Telegram) and the dashboard. There has been no user study with sellers or buyers.
-- **Platforms.** Developed and tested on Linux. Reviewed for Windows but not fully run there (see Windows notes below).
-- **Hosting.** There is no production deployment. The demo runs from a single machine and can be offline.
-
-## Principles
-
-- Speech recognition and extraction are only *proposals*. Nothing is saved or published without explicit confirmation.
-- Missing values (price, date, location) are never invented.
-- Seller **asking prices** and **observed market prices** are stored and shown separately.
-- Price observations always show source and date. Old observations are never presented as live.
-- Demo prices are labelled as demo data. They are not official.
-
-## Quick start: run the app
-
-You need **Python 3.11 to 3.13** and **git**. Check with `python --version` (on macOS/Linux, `python3 --version`).
-Open a terminal in the folder where you want the project.
-
-### 1. Get the code
-
-```bash
-git clone https://github.com/SAMI477716/Gebeya_Voice.git
-cd Gebeya_Voice
-```
-
-### 2. Install
-
-macOS / Linux / WSL:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.org/whl/cpu   # speech model; large download
-cp .env.example .env
-```
-
-Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1           # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-pip install -r requirements.txt
-pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.org/whl/cpu
-copy .env.example .env
-```
-
-### 3. Try it with no tokens at all
-
-These need no Telegram bot and no internet account. Run them first to confirm the install works.
-
-```bash
-python scripts/check_env.py          # reports what is installed and configured; ends with "RESULT: ready"
-python -m db.seed --demo             # creates the database with crops, markets and labelled DEMO data
-python -m scripts.text_cli --demo    # type a listing in the terminal, review it, confirm it, search for it
-python -m scripts.dashboard          # dashboard at http://127.0.0.1:8743 (stop with Ctrl+C)
-python -m scripts.dev_miniapp --fake-voice   # Mini App screens in a browser at http://127.0.0.1:8750
-python -m pytest                     # run the tests
-```
-
-`--fake-voice` replaces speech recognition with a fixed sentence so the voice screens can be tried without
-loading the model. Leave it out to use the real model. The browser preview uses a throwaway database and a
-made-up user, so nothing real is touched.
-
-### 4. Run the Telegram bot
-
-1. In Telegram, message **@BotFather**, send `/newbot`, and copy the token it gives you.
-2. Create a read token at huggingface.co (Settings, Access Tokens).
-3. Open `.env` in a text editor and fill in these two lines (no quotes, no spaces):
-
-   ```
-   TELEGRAM_BOT_TOKEN=123456:your-token-from-botfather
-   HF_TOKEN=hf_your_token
-   ```
-
-   Optional: `DEMO_ALLOWED_TELEGRAM_IDS=` followed by your numeric Telegram ID (get it from @userinfobot) so only
-   you can submit listings. Leave `ASR_MODEL_ID` and `ASR_DTYPE` as they are; if voice feels slow on your CPU,
-   try `ASR_DTYPE=float32`.
-4. Start it:
-
-   ```bash
-   python -m db.seed --demo     # skip if you already did this
-   python -m bot
-   ```
-
-   You should see `Bot @yourbot is running`. Keep this terminal open: closing it stops the bot.
-5. In Telegram open your bot and send `/start`. Tap **Sell**, type `20 quintal maize in Adama 3800 birr`, review
-   the details, press **Confirm**, then try **Find** and **Prices**. For voice, tap **Sell** and send a voice
-   message. The first one is slow because the speech model is loading.
-
-### 5. Open the Mini App inside Telegram (optional)
-
-The Mini App needs an HTTPS address. In a **second terminal**:
-
-```bash
-cloudflared tunnel --url http://127.0.0.1:8742      # install cloudflared first: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/
-```
-
-Copy the printed `https://....trycloudflare.com` address into `.env` as `MINIAPP_PUBLIC_URL=...`, then stop the bot
-(Ctrl+C) and start it again with `python -m bot`. Send `/app` to the bot and tap **Open**. The address changes
-every time the tunnel restarts; when it does, update `.env`, restart the bot and send `/app` again (old buttons
-keep the old address).
-
-The bot registers its `/` command menu (`/start`, `/sell`, `/find`, `/price`, `/mylistings`, `/app`, ...) at startup, with an
-Amharic variant. For a bigger Mini App launch, optionally open BotFather, choose your bot, **Bot Settings, Configure
-Mini App** and set the launch mode to full size; the app also requests fullscreen itself when Telegram supports it.
-
-### Windows notes
-
-The project is written to run on Windows, macOS and Linux (paths use `pathlib`, every file is read and written
-as UTF-8, audio is converted with the bundled ffmpeg, and the bot needs no Unix-only features). It is developed and
-tested on Linux; the Windows-specific risks were checked in the code and covered by tests where possible, but the full
-app has **not** been run on a Windows computer yet. If you hit a Windows-only problem, please report it.
-
-- Use PowerShell or Windows Terminal. Amharic text displays correctly there; the old `cmd.exe` window may not.
-- The first model download may print a warning about symlinks. It is harmless (it only uses more disk space);
-  turning on Windows "Developer Mode" removes it.
-- A project path with spaces (for example `Saturday Hackaton`) is fine.
-- The speech benchmark (`python -m eval.run_asr_eval`) cannot report peak memory on Windows and shows it as empty.
-
-### If something goes wrong
-
-| Symptom | What to try |
-|---|---|
-| `python: command not found` or the wrong version | Install Python 3.11 to 3.13 from python.org. On Windows tick "Add Python to PATH" |
-| PowerShell blocks `Activate.ps1` | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, try again |
-| `ModuleNotFoundError` | The virtual environment is not active. Run the activate line again, then `pip install -r requirements.txt` |
-| Bot starts but does not answer | Check the token in `.env`, that only one copy of the bot is running, and that you messaged the right bot |
-| Telegram error `Conflict: terminated by other getUpdates` | Another copy of the bot is running somewhere. Stop it |
-| Dashboard shows `TypeError: Failed to fetch dynamically imported module` or an icon name as text | The browser tab was opened before the dashboard (re)started, or the dashboard stopped (for example the PC slept) while the page was open. Stop it with Ctrl+C, run `python -m scripts.dashboard` again, then reload the page with Ctrl+F5. If it persists, try another browser or turn off extensions for 127.0.0.1 |
-| Mini App says "couldn't connect" or "failed to load" | The tunnel stopped or its address changed. Restart the tunnel, update `MINIAPP_PUBLIC_URL`, restart the bot, send `/app` again |
-| Voice message fails | Run `python scripts/check_env.py`; confirm `requirements-asr.txt` was installed and `HF_TOKEN` is set; the first run downloads the model |
-| Out of memory while loading the model | It needs about 6.4 GB while loading and about 4 GB afterwards. Close other programs |
-
-Never commit `.env` or paste tokens into chat, issues or code. If a token is exposed, revoke it (`/revoke` in
-@BotFather; delete it on huggingface.co). More detail: [`docs/telegram_setup.md`](docs/telegram_setup.md).
-
 ## Architecture
 
 Three frontends, one shared backend:
@@ -223,13 +127,14 @@ Telegram bot (Aiogram 3)   Telegram Mini App (aiohttp + static page)   Streamlit
                   db/store.py (sqlite3) -> data/gebeya.db
 ```
 
-The Mini App was added to the original design by the project owner (the TRD did not
-specify one). It reuses the same services and verifies Telegram `initData` on the server.
+A listing can only be created by `services/drafts.confirm_draft`, after the user confirms. The Mini App reuses the same
+services and verifies Telegram's signed `initData` on the server. The full flow, component responsibilities and the
+reason for each hosting choice are in [`docs/APP_OVERVIEW.md`](docs/APP_OVERVIEW.md).
 
-## Technology at a glance
+## Technology
 
-There is no separate website. It is a Telegram bot plus a small web page that opens inside
-Telegram, served by one Python program.
+The product is a Telegram bot plus a small web page (the Mini App) that opens inside Telegram, both served by one
+Python program. A static website and an operator dashboard are deployed separately (see [Deployment status](#deployment-status)).
 
 **Frontend (what users see)**
 
@@ -237,7 +142,7 @@ Telegram, served by one Python program.
 |---|---|
 | Telegram bot | Aiogram 3 (menus, buttons, voice messages), Amharic first with English alongside |
 | Mini App | Plain HTML, CSS and JavaScript (no framework, no external libraries). Five screens: Sell, Review and confirm, Find, Prices, My listings. Voice is recorded with the browser's `MediaRecorder` |
-| Operator dashboard | Streamlit. Runs on this computer only (port 8743) |
+| Operator dashboard | Streamlit. Locally on `127.0.0.1:8743`; also deployed on Streamlit Community Cloud |
 
 **Backend (what does the work)**
 
@@ -266,35 +171,177 @@ Telegram, served by one Python program.
 - **Demo listings and prices** (teff, maize, onion and coffee in five markets) and the crop and market spellings
   are illustrative, written by the AI assistant, labelled DEMO and not real prices. A native speaker should check them.
 
-**Where it runs**
+## Limitations
 
-Nothing is deployed to a hosting service yet. For the demo it runs as a background process on a Cursor cloud
-machine (or on your own computer). The bot connects out to Telegram, so it needs no public address. The Mini App
-needs HTTPS, so a free Cloudflare quick tunnel (`cloudflared`) exposes it. Quick-tunnel addresses are random and
-change whenever the tunnel is restarted, so they are for demos only. See [Deploying publicly](#deploying-publicly).
+- **Speech accuracy is limited.** The default model ([BuzzASR/amharic](https://huggingface.co/BuzzASR/amharic)) scored about
+  **53% word error rate** (24% character error rate) on unseen, long, formal read speech from public datasets. Short market
+  sentences have **not** been measured yet. This is why every listing needs human confirmation. Details:
+  [`docs/asr_evaluation.md`](docs/asr_evaluation.md).
+- **Amharic wording is unreviewed.** All Amharic text, number words and unit spellings were written by an AI assistant and
+  have not been checked by a native speaker.
+- **Demo data.** The listings and prices are illustrative, labelled DEMO, and not official. No real market data is included.
+- **Limited testing.** Over 350 automated tests cover the logic, the web API, the bot flows (with a simulated Telegram)
+  and the dashboard. Manual testing in Telegram was done by the project owner only. There has been no user study with
+  sellers or buyers.
+- **Platforms.** Developed and tested on Linux. Reviewed for Windows but not fully run there (see [Windows notes](#windows-notes)).
+- **Hosting.** There is no production deployment. The bot and Mini App run from a single demo machine and can be offline;
+  the hosted dashboard has its own demo database and is not connected to the bot's data.
 
-## Project layout
+## Run it locally
 
-| Path | Purpose |
+You need **Python 3.11 to 3.13** and **git**. Check with `python --version` (on macOS and Linux, `python3 --version`).
+Several steps need no tokens at all.
+
+### Get the code
+
+```bash
+git clone https://github.com/SAMI477716/Gebeya_Voice.git
+cd Gebeya_Voice
+```
+
+### Install
+
+macOS / Linux / WSL:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.org/whl/cpu   # speech model; large download
+cp .env.example .env
+```
+
+Windows PowerShell:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1           # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+pip install -r requirements.txt
+pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.org/whl/cpu
+copy .env.example .env
+```
+
+### Configuration
+
+Copy `.env.example` to `.env` and fill in only what you need. **Never commit `.env`**; it is ignored by git.
+
+| Variable | Needed for | Meaning |
+|---|---|---|
+| `TELEGRAM_BOT_TOKEN` | Bot and Mini App | Token from @BotFather |
+| `HF_TOKEN` | Speech model download | Hugging Face read token (public models also work without it) |
+| `MINIAPP_PUBLIC_URL` | Mini App in Telegram | Public HTTPS address of the Mini App server (for example from a tunnel) |
+| `MINIAPP_HOST`, `MINIAPP_PORT` | Optional | Where the Mini App server listens (default `127.0.0.1:8742`) |
+| `ASR_MODEL_ID`, `ASR_DTYPE` | Optional | Speech model and precision (default `BuzzASR/amharic`, `bfloat16`) |
+| `DASHBOARD_PASSWORD` | Dashboard | Password for the operator dashboard. Always set one before exposing it |
+| `DASHBOARD_SEED_DEMO` | Hosted dashboard | `1` fills an empty database with the labelled demo data on first start |
+| `DATABASE_PATH` | Optional | SQLite file (default `data/gebeya.db`) |
+| `DEMO_ALLOWED_TELEGRAM_IDS` | Optional | Comma-separated Telegram IDs allowed to submit listings; empty means anyone |
+| `PRICE_STALE_AFTER_DAYS` | Optional | Age after which a price is shown as outdated (default 14) |
+| `LOG_LEVEL` | Optional | `INFO` by default |
+
+### Try it without any tokens
+
+These need no Telegram bot and no internet account. Run them first to confirm the install works.
+
+```bash
+python scripts/check_env.py          # reports what is installed and configured; ends with "RESULT: ready"
+python -m db.seed --demo             # creates the database with crops, markets and labelled DEMO data
+python -m scripts.text_cli --demo    # type a listing in the terminal, review it, confirm it, search for it
+python -m scripts.dashboard          # dashboard at http://127.0.0.1:8743 (stop with Ctrl+C)
+python -m scripts.dev_miniapp --fake-voice   # Mini App screens in a browser at http://127.0.0.1:8750
+python -m pytest                     # run the tests
+```
+
+`--fake-voice` replaces speech recognition with a fixed sentence so the voice screens can be tried without
+loading the model. Leave it out to use the real model. The browser preview uses a throwaway database and a
+made-up user, so nothing real is touched.
+
+### Run the Telegram bot
+
+1. In Telegram, message **@BotFather**, send `/newbot`, and copy the token it gives you.
+2. Create a read token at huggingface.co (Settings, Access Tokens).
+3. Open `.env` in a text editor and fill in these two lines (no quotes, no spaces):
+
+   ```
+   TELEGRAM_BOT_TOKEN=123456:your-token-from-botfather
+   HF_TOKEN=hf_your_token
+   ```
+
+   Optional: `DEMO_ALLOWED_TELEGRAM_IDS=` followed by your numeric Telegram ID (get it from @userinfobot) so only
+   you can submit listings. Leave `ASR_MODEL_ID` and `ASR_DTYPE` as they are; if voice feels slow on your CPU,
+   try `ASR_DTYPE=float32`.
+4. Start it:
+
+   ```bash
+   python -m db.seed --demo     # skip if you already did this
+   python -m bot
+   ```
+
+   You should see `Bot @yourbot is running`. Keep this terminal open: closing it stops the bot.
+5. In Telegram open your bot and send `/start`. Tap **Sell**, type `20 quintal maize in Adama 3800 birr`, review
+   the details, press **Confirm**, then try **Find** and **Prices**. For voice, tap **Sell** and send a voice
+   message. The first one is slow because the speech model is loading.
+
+### Open the Mini App inside Telegram (optional)
+
+The Mini App needs an HTTPS address. In a **second terminal**:
+
+```bash
+cloudflared tunnel --url http://127.0.0.1:8742      # install cloudflared first: https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/
+```
+
+Copy the printed `https://....trycloudflare.com` address into `.env` as `MINIAPP_PUBLIC_URL=...`, then stop the bot
+(Ctrl+C) and start it again with `python -m bot`. Send `/app` to the bot and tap **Open**. The address changes
+every time the tunnel restarts; when it does, update `.env`, restart the bot and send `/app` again (old buttons
+keep the old address).
+
+The bot registers its `/` command menu (`/start`, `/sell`, `/find`, `/price`, `/mylistings`, `/app`, ...) at startup, with an
+Amharic variant. For a bigger Mini App launch, optionally open BotFather, choose your bot, **Bot Settings, Configure
+Mini App** and set the launch mode to full size; the app also requests fullscreen itself when Telegram supports it.
+
+### Dashboard
+
+```bash
+python -m scripts.dashboard          # http://127.0.0.1:8743, this computer only (stop with Ctrl+C)
+```
+
+Pages: **Overview** (counts, draft-to-confirmation funnel, latest listings), **Listings** (seller asking prices, demo
+labelled, search and CSV export), **Market prices** (recorded observations with source and date, outdated ones labelled;
+record a new price, then confirm or reject it: nothing is shown to buyers until confirmed) and **Speech evaluation**
+(results from `eval/run_asr_eval`, with the caveat about what they measure). It reads the same database as the bot
+(`DATABASE_PATH`) and does not show Telegram IDs or transcripts. Set `DASHBOARD_PASSWORD` to require a password.
+
+### Windows notes
+
+The project is written to run on Windows, macOS and Linux (paths use `pathlib`, every file is read and written
+as UTF-8, audio is converted with the bundled ffmpeg, and the bot needs no Unix-only features). It is developed and
+tested on Linux; the Windows-specific risks were checked in the code and covered by tests where possible, but the full
+app has **not** been run on a Windows computer yet. If you hit a Windows-only problem, please report it.
+
+- Use PowerShell or Windows Terminal. Amharic text displays correctly there; the old `cmd.exe` window may not.
+- The first model download may print a warning about symlinks. It is harmless (it only uses more disk space);
+  turning on Windows "Developer Mode" removes it.
+- A project path with spaces is fine.
+- The speech benchmark (`python -m eval.run_asr_eval`) cannot report peak memory on Windows and shows it as empty.
+
+### Troubleshooting
+
+| Symptom | What to try |
 |---|---|
-| `config.py`, `logging_config.py` | Settings from environment variables; logging with secret redaction |
-| `db/` | SQLite schema and data access |
-| `services/` | Business logic shared by all frontends |
-| `audio/` | Convert audio to 16 kHz mono WAV and chunk it |
-| `asr/` | Speech recognition and field extraction |
-| `bot/` | Telegram bot (Aiogram): menu, selling, browsing, voice |
-| `miniapp/` | Mini App server: JSON API, Telegram sign-in check, the screens (`static/`) |
-| `app/` | Streamlit dashboard (overview, listings, prices, speech evaluation) |
-| `eval/` | WER/CER evaluation |
-| `leyu/` | Access to the public Leyu datasets on Hugging Face (for evaluation) |
-| `tests/` | pytest tests |
-| `docs/` | Source-of-truth project documents, and [`APP_OVERVIEW.md`](docs/APP_OVERVIEW.md) (plain-language overview of the whole app) |
-| `scripts/` | `check_env.py` (environment check), `text_cli.py` (terminal demo), `dev_miniapp.py` (browser preview) |
-| `site/`, `vercel.json` | Static launcher page for the bot (QR code, how-to, screenshots, in Amharic and English) |
+| `python: command not found` or the wrong version | Install Python 3.11 to 3.13 from python.org. On Windows tick "Add Python to PATH" |
+| PowerShell blocks `Activate.ps1` | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`, answer `Y`, try again |
+| `ModuleNotFoundError` | The virtual environment is not active. Run the activate line again, then `pip install -r requirements.txt` |
+| Bot starts but does not answer | Check the token in `.env`, that only one copy of the bot is running, and that you messaged the right bot |
+| Telegram error `Conflict: terminated by other getUpdates` | Another copy of the bot is running somewhere. Stop it |
+| Dashboard shows `TypeError: Failed to fetch dynamically imported module` or an icon name as text | The browser tab was opened before the dashboard (re)started, or the dashboard stopped (for example the PC slept) while the page was open. Stop it with Ctrl+C, run `python -m scripts.dashboard` again, then reload the page with Ctrl+F5. If it persists, try another browser or turn off extensions for 127.0.0.1 |
+| Mini App says "couldn't connect" or "failed to load" | The tunnel stopped or its address changed. Restart the tunnel, update `MINIAPP_PUBLIC_URL`, restart the bot, send `/app` again |
+| Voice message fails | Run `python scripts/check_env.py`; confirm `requirements-asr.txt` was installed and `HF_TOKEN` is set; the first run downloads the model |
+| Out of memory while loading the model | It needs about 6.4 GB while loading and about 4 GB afterwards. Close other programs |
 
-## More detail
+Never commit `.env` or paste tokens into chat, issues or code. If a token is exposed, revoke it (`/revoke` in
+@BotFather; delete it on huggingface.co). More detail: [`docs/telegram_setup.md`](docs/telegram_setup.md).
 
-- [`docs/APP_OVERVIEW.md`](docs/APP_OVERVIEW.md): the whole app explained for judges and new readers.
+## Developer notes
 
 ### Trying the text workflow
 
@@ -313,19 +360,6 @@ review the proposed fields, correct them, confirm, then search for the listing a
 | `services/listings.py` | Product discovery with honest "not recorded" answers |
 | `services/prices.py` | Price lookup with source, date and stale labelling; reviewed price entry for enumerators |
 | `services/display.py` | Bilingual wording shared by every frontend |
-
-### Dashboard
-
-```bash
-python -m scripts.dashboard          # opens on http://127.0.0.1:8743 (this computer only)
-```
-
-Pages: **Overview** (counts, draft-to-confirmation funnel), **Listings** (seller asking prices, demo
-labelled), **Market prices** (recorded observations with source and date, outdated ones labelled;
-record a new price, then confirm or reject it: nothing is shown to buyers until confirmed) and
-**Speech evaluation** (results from `eval/run_asr_eval`, with the caveat about what they measure).
-It reads the same database as the bot (`DATABASE_PATH`). Set `DASHBOARD_PASSWORD` in `.env` to
-require a password. It does not show Telegram IDs or transcripts.
 
 ### Speech recognition
 
@@ -348,7 +382,18 @@ been tested on short market-style sentences yet.
 **Needs a fluent Amharic reviewer:** the number words, unit spellings and every Amharic message
 were written by an AI assistant and have not been verified by a native speaker.
 
-## Deploying publicly
+## Deployment status
+
+| Part | Hosted on | Notes |
+|---|---|---|
+| Website (`site/`) | Vercel, from the GitHub `main` branch | Static, bilingual landing page. Hosts no bot logic, Mini App or data. Set **Root Directory** to `site`, framework preset "Other" |
+| Operator dashboard (`app/`) | Streamlit Community Cloud, from GitHub | Main file `app/main.py`, dependencies in `app/requirements.txt`, secrets `DASHBOARD_PASSWORD` and `DASHBOARD_SEED_DEMO`. Separate demo database; sleeps when idle |
+| Telegram bot and Mini App | One demo machine | The bot connects out to Telegram. The Mini App is exposed over HTTPS through a free Cloudflare quick tunnel, whose address changes on restart, so "Error 1033" or "failed to load" means the demo machine slept or the tunnel restarted |
+
+The bot and the Mini App need an always-on process with the speech model and a persistent database, which a serverless
+host such as Vercel cannot provide. A permanent setup needs an always-on host with a fixed HTTPS address (below).
+
+### Hosting options
 
 Any public host must provide: a process that keeps running (the bot waits for Telegram all day), about 6 to 8 GB of
 RAM for the speech model, a **persistent disk** (the database is a file, so without one, listings vanish on restart),
@@ -367,15 +412,39 @@ Prices and free-tier terms change, so check each provider's current terms. Host 
 send private user audio to a third-party speech service. Before going public also: turn on the submission allowlist,
 back up the SQLite file on a schedule, and use fresh tokens. A Dockerfile and a deployment guide are not written yet.
 
-**Vercel.** Vercel hosts only the static, bilingual launcher page in [`site/`](site/) (<https://gebeya-voice.vercel.app/>), not the bot or the Mini App. The Mini App is served by the bot's own server (`MINIAPP_PUBLIC_URL`); in the demo that is a temporary Cloudflare tunnel, which is why "Error 1033" or "failed to load" appears whenever the demo machine sleeps or the tunnel restarts. A permanent fix needs an always-on host with a fixed HTTPS address. `vercel.json` already points
-the output at `site/`. When importing the repository, set **Root Directory** to `site` and leave the framework preset on
-"Other" with no build command. The page links to the Telegram bot, which keeps running on its own server.
+## Repository layout
+
+| Path | Purpose |
+|---|---|
+| `config.py`, `logging_config.py` | Settings from environment variables; logging with secret redaction |
+| `db/` | SQLite schema and data access |
+| `services/` | Business logic shared by all frontends |
+| `audio/` | Convert audio to 16 kHz mono WAV and chunk it |
+| `asr/` | Speech recognition and field extraction |
+| `bot/` | Telegram bot (Aiogram): menu, selling, browsing, voice |
+| `miniapp/` | Mini App server: JSON API, Telegram sign-in check, the screens (`static/`) |
+| `app/` | Streamlit dashboard (overview, listings, prices, speech evaluation) and its slim `requirements.txt` |
+| `eval/` | WER/CER evaluation |
+| `leyu/` | Access to the public Leyu datasets on Hugging Face (for evaluation) |
+| `tests/` | pytest tests |
+| `docs/` | Project documents, [`APP_OVERVIEW.md`](docs/APP_OVERVIEW.md), screenshots |
+| `scripts/` | `check_env.py`, `text_cli.py` (terminal demo), `dev_miniapp.py` (browser preview), `dashboard.py` (local dashboard) |
+| `site/`, `vercel.json` | Static website for Vercel (QR code, how-to, screenshots, in Amharic and English) |
+
+## Documentation
+
+- [`docs/APP_OVERVIEW.md`](docs/APP_OVERVIEW.md): the whole app explained for judges and new readers (start point, how users
+  proceed, flow, components, hosting).
+- [`docs/asr_evaluation.md`](docs/asr_evaluation.md): speech model comparison and limits.
+- [`docs/telegram_setup.md`](docs/telegram_setup.md): creating and configuring the bot.
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): setup, rules for changes, good first issues.
 
 ## Roadmap
 
-Done: foundation, database, text MVP, speech recognition, Telegram bot, Mini App screens, Streamlit dashboard.
+Done: foundation, database, text MVP, speech recognition, Telegram bot, Mini App, Streamlit dashboard, public website,
+hosted dashboard.
 Next: evaluate speech recognition on short market sentences recorded by native speakers, have a fluent speaker review all
-Amharic wording, write a Dockerfile and deploy to an always-on server. Ideas for newcomers are in
+Amharic wording, write a Dockerfile and deploy the bot and Mini App to an always-on server. Ideas for newcomers are in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Contributing
@@ -405,9 +474,9 @@ and model cards; check upstream terms before commercial use.
 
 ## AI tools disclosure
 
-Built with Cursor (AI coding assistant). The project owner decided the product scope, the stack,
-the Mini App addition, the pilot crops and markets, and the review and confirmation rules.
+Built with Cursor (AI coding assistant). The project owner decided the product scope, the stack, the Mini App addition,
+the pilot crops and markets, and the review and confirmation rules.
 
 ## Licence
 
-Code: Apache License 2.0 (see `LICENSE`). Leyu data keeps its own licence and requires attribution to Leyu.
+Code: Apache License 2.0 (see [`LICENSE`](LICENSE)). Leyu data keeps its own licence and requires attribution to Leyu.
