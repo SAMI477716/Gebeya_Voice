@@ -18,6 +18,8 @@ source and date. Open source (Apache-2.0).
 - **Mini App:** send `/start` or `/app` to the bot and tap the **Mini App** button. It opens full screen. See
   [How to use the Mini App](#how-to-use-the-mini-app). To preview it in a browser with no Telegram, run
   `python -m scripts.dev_miniapp --fake-voice`.
+- **New here?** Read the [app overview](docs/APP_OVERVIEW.md): where to start (the Telegram bot, not the website),
+  what the website is for, the end-to-end flow, where each part runs and the limits.
 - **Run it yourself:** see [Quick start](#quick-start-run-the-app) (several steps need no tokens).
 
 ## How to use the Mini App
@@ -285,11 +287,13 @@ change whenever the tunnel is restarted, so they are for demos only. See [Deploy
 | `eval/` | WER/CER evaluation |
 | `leyu/` | Access to the public Leyu datasets on Hugging Face (for evaluation) |
 | `tests/` | pytest tests |
-| `docs/` | Source-of-truth project documents |
+| `docs/` | Source-of-truth project documents, and [`APP_OVERVIEW.md`](docs/APP_OVERVIEW.md) (plain-language overview of the whole app) |
 | `scripts/` | `check_env.py` (environment check), `text_cli.py` (terminal demo), `dev_miniapp.py` (browser preview) |
 | `site/`, `vercel.json` | Static launcher page for the bot (QR code, how-to, screenshots, in Amharic and English) |
 
 ## More detail
+
+- [`docs/APP_OVERVIEW.md`](docs/APP_OVERVIEW.md): the whole app explained for judges and new readers.
 
 ### Trying the text workflow
 

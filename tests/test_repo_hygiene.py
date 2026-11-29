@@ -61,3 +61,11 @@ def test_mini_app_never_enables_closing_confirmation():
     js = (ROOT / "miniapp" / "static" / "js" / "main.js").read_text(encoding="utf-8")
     assert "disableClosingConfirmation" in js
     assert "enableClosingConfirmation" not in js
+
+
+def test_app_overview_is_linked_and_states_the_start_point():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    overview = (ROOT / "docs" / "APP_OVERVIEW.md").read_text(encoding="utf-8")
+    assert "docs/APP_OVERVIEW.md" in readme
+    assert "@GebeyaVoiceBot" in overview and "not the Vercel link" in overview
+    assert "hosts **no bot logic, no Mini App and no data**" in overview
