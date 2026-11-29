@@ -19,6 +19,7 @@ from services.runtime import Runtime
 logger = logging.getLogger(__name__)
 
 COMMANDS = [
+    BotCommand(command="start", description="Start / ጀምር"),
     BotCommand(command="sell", description="Sell / ልሸጥ"),
     BotCommand(command="find", description="Find products / ምርት ፈልግ"),
     BotCommand(command="price", description="Prices / ዋጋ"),
@@ -26,6 +27,18 @@ COMMANDS = [
     BotCommand(command="app", description="Mini App / ሚኒ አፕ"),
     BotCommand(command="help", description="Help / እርዳታ"),
     BotCommand(command="cancel", description="Stop / አቁም"),
+]
+
+
+COMMANDS_AM = [
+    BotCommand(command="start", description="ገበያ ድምፅን ጀምር"),
+    BotCommand(command="sell", description="ምርትዎን በድምፅ ወይም በጽሑፍ ይመዝግቡ"),
+    BotCommand(command="find", description="የተመዘገቡ ምርቶችን ይፈልጉ"),
+    BotCommand(command="price", description="የተመዘገበ የገበያ ዋጋ ይመልከቱ"),
+    BotCommand(command="mylistings", description="የእኔ ዝርዝሮች"),
+    BotCommand(command="app", description="ሚኒ አፕን ይክፈቱ"),
+    BotCommand(command="help", description="እርዳታ"),
+    BotCommand(command="cancel", description="የሚያደርጉትን ያቁሙ"),
 ]
 
 
@@ -50,6 +63,7 @@ def build_dispatcher(runtime: Runtime) -> Dispatcher:
 
 async def configure_bot(bot: Bot, settings: Settings) -> None:
     await bot.set_my_commands(COMMANDS)
+    await bot.set_my_commands(COMMANDS_AM, language_code="am")
     if settings.miniapp_public_url:
         await bot.set_chat_menu_button(menu_button=MenuButtonWebApp(
             text="Gebeya", web_app=WebAppInfo(url=settings.miniapp_public_url)))

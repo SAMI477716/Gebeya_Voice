@@ -1,4 +1,4 @@
-import { banner, bi, h, icon, M } from "../ui.js";
+import { banner, bi, cropPhoto, h, icon, M } from "../ui.js";
 import { state } from "../state.js";
 
 const tile = (href, ico, title, text) => h("a", { class: "tile", href },
@@ -20,6 +20,9 @@ export default async function home() {
       ? banner("warn", bi(M("መመዝገብ ለጊዜው ለተፈቀደላቸው የሙከራ ተጠቃሚዎች ብቻ ነው። መፈለግና ዋጋ ማየት ይችላሉ።",
           "Listing is limited to approved demo users for now. You can still search and see prices.")))
       : null,
+    h("h3", { class: "section-title" }, bi(M("በምርት ይፈልጉ", "Browse by crop"))),
+    h("div", { class: "crop-grid" }, state.ref.crops.map((c) => h("a", { class: "crop-card", href: `#/find/${c.key}` },
+      cropPhoto(c.key, "cover"), h("span", { class: "crop-name" }, c.am, h("small", {}, c.en))))),
     tile("#/sell", "mic", M("ምርት ሽጥ", "Sell produce"), M("በድምፅ ወይም በጽሑፍ", "By voice or text")),
     tile("#/find", "search", M("ምርቶችን ፈልግ", "Find products"), M("የተረጋገጡ ዝርዝሮች", "Confirmed listings")),
     tile("#/prices", "trend", M("የገበያ ዋጋዎች", "Market prices"), M("ምንጭና ቀን ያላቸው ዘገባዎች", "Recorded, with source and date")),

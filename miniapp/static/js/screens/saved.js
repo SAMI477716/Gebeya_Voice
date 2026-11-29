@@ -1,4 +1,4 @@
-import { bi, formatNumber, h, icon, M } from "../ui.js";
+import { bi, cropPhoto, formatNumber, h, icon, M } from "../ui.js";
 import { state } from "../state.js";
 
 export default async function saved() {
@@ -7,7 +7,7 @@ export default async function saved() {
     h("div", { class: "saved-icon" }, icon("check")),
     h("h2", {}, "ዝርዝርዎ ተቀምጧል!"), h("p", {}, "Your listing is saved."),
     h("p", { class: "hint" }, "ገዢዎች አሁን ይህን ዝርዝር ማግኘት ይችላሉ። · Buyers can now find this listing."),
-    item ? h("div", { class: "card", style: "text-align:left" }, h("dl", { class: "receipt" },
+    item ? h("div", { class: "card", style: "text-align:left" }, cropPhoto(item.crop.key, "wide"), h("dl", { class: "receipt" },
       h("dt", {}, "ምርት / Crop"), h("dd", {}, `${item.crop.am} · ${item.crop.en}`),
       h("dt", {}, "መጠን / Quantity"), h("dd", {}, `${formatNumber(item.quantity)} ${item.unit}`),
       h("dt", {}, "ገበያ / Market"), h("dd", {}, `${item.market.am} · ${item.market.en}`),

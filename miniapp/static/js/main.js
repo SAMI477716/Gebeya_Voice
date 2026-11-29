@@ -53,9 +53,19 @@ function showFatal(message) {
   screen.replaceChildren(h("div", { class: "card center" }, bi(message, "p")));
 }
 
+/** Use the whole screen like a native app: expand, stop swipe-down from closing the app, and (Telegram 8.0+) go fullscreen. */
+function openFullScreen() {
+  try { tg.expand(); } catch { /* ignore */ }
+  try { if (tg.isVersionAtLeast("7.7") && tg.disableVerticalSwipes) tg.disableVerticalSwipes(); } catch { /* ignore */ }
+  try {
+    if (tg.isVersionAtLeast("8.0") && tg.requestFullscreen && !tg.isFullscreen) tg.requestFullscreen();
+  } catch { /* some clients refuse; the expanded view still works */ }
+}
+
 async function boot() {
-  if (tg) { tg.ready(); tg.expand(); }
+  if (tg) tg.ready();
   if (insideTelegram) {
+    openFullScreen();
     if (tg.BackButton) tg.BackButton.onClick(() => history.back());
     try { tg.setHeaderColor("#1b4332"); } catch { /* older Telegram versions */ }
   }

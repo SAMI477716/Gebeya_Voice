@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { banner, bi, errorMessage, formatNumber, h, M } from "../ui.js";
+import { banner, bi, cropPhoto, errorMessage, formatNumber, h, M } from "../ui.js";
 import { state } from "../state.js";
 
 const STATUS = {
@@ -15,13 +15,14 @@ const CAVEAT = {
   stale: M("ይህ ዘገባ ያረጀ ነው፤ የአሁኑን ገበያ ላያንጸባርቅ ይችላል።", "This observation is old and may not reflect the market now."),
 };
 
-function resultCard(data) {
+function resultCard(data, cropKey) {
   const obs = data.observation;
   const badges = h("div", { class: "badges" },
     data.status === "fresh" ? h("span", { class: "badge fresh" }, "ወቅታዊ ዘገባ / Recent") : null,
     data.status === "stale" ? h("span", { class: "badge stale" }, "ያረጀ / Outdated") : null,
     obs && obs.is_demo ? h("span", { class: "badge demo" }, "ናሙና / DEMO") : null);
   return h("article", { class: `card status-${data.status}` },
+    cropPhoto(obs ? obs.crop.key : cropKey, "wide"),
     h("div", { class: "card-head" }, bi(STATUS[data.status] || STATUS.unavailable), badges),
     obs ? h("div", { class: "price", style: "margin:10px 0" },
       h("div", {}, h("strong", {}, formatNumber(obs.price)), ` ETB / ${obs.unit}`),
@@ -43,7 +44,7 @@ export default async function prices() {
   async function lookup() {
     if (!crop) { result.replaceChildren(banner("info", bi(M("የየትኛው ሰብል ዋጋ ይፈልጋሉ? ከላይ ይምረጡ።", "Which crop price do you want? Choose one above.")))); return; }
     result.replaceChildren(h("div", { class: "skeleton" }));
-    try { result.replaceChildren(resultCard(await api.prices({ crop, market }))); }
+    try { result.replaceChildren(resultCard(await api.prices({ crop, market }), crop)); }
     catch (error) {
       result.replaceChildren(banner("error", bi(errorMessage(error))),
         h("button", { class: "btn block", type: "button", onclick: lookup }, bi(M("እንደገና ሞክር", "Try again"))));
@@ -51,7 +52,7 @@ export default async function prices() {
   }
   function drawChips() {
     chips.replaceChildren(...state.ref.crops.map((c) => h("button", { class: "chip", type: "button", "aria-pressed": String(c.key === crop),
-      onclick: () => { crop = c.key; drawChips(); lookup(); } }, `${c.am} / ${c.en}`)));
+      onclick: () => { crop = c.key; drawChips(); lookup(); } }, cropPhoto(c.key, "dot"), `${c.am} / ${c.en}`)));
   }
   marketSelect.addEventListener("change", () => { market = marketSelect.value; lookup(); });
   drawChips();

@@ -92,6 +92,29 @@ async def test_app_command_without_and_with_public_url(tmp_path, transcriber):
     assert button.web_app.url == "https://example.trycloudflare.com"
 
 
+async def test_start_also_offers_the_mini_app_when_it_is_configured(tmp_path, transcriber):
+    with_url = Env(tmp_path, transcriber, public_url="https://example.trycloudflare.com")
+    await with_url.user().say("/start")
+    button = with_url.session.last_markup().inline_keyboard[0][0]
+    assert button.web_app.url == "https://example.trycloudflare.com"
+
+
+async def test_start_without_a_mini_app_address_sends_only_the_welcome(env):
+    await env.user().say("/start")
+    assert len(env.session.sent()) == 1
+
+
+def test_slash_command_menu_is_complete_and_has_an_amharic_version():
+    from bot.main import COMMANDS, COMMANDS_AM
+
+    names = [c.command for c in COMMANDS]
+    assert names[0] == "start" and {"sell", "find", "price", "mylistings", "app", "help", "cancel"} <= set(names)
+    assert [c.command for c in COMMANDS_AM] == names
+    for command in COMMANDS + COMMANDS_AM:
+        assert 3 <= len(command.description) <= 256
+    assert all(any("\u1200" <= ch <= "\u137f" for ch in c.description) for c in COMMANDS_AM)
+
+
 # --------------------------------------------------------------------------- selling (text)
 
 

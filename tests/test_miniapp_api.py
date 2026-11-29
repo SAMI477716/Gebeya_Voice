@@ -335,3 +335,25 @@ async def test_script_types_do_not_depend_on_the_operating_system(make_client, m
     assert (await client.get("/static/js/screens/home.js")).headers["Content-Type"].startswith("text/javascript")
     assert (await client.get("/static/css/app.css")).headers["Content-Type"].startswith("text/css")
     assert (await client.get("/")).headers["Content-Type"].startswith("text/html")
+
+
+async def test_every_crop_has_a_photo_that_is_served_as_an_image(client):
+    from db.reference_data import CROPS
+
+    for crop in CROPS:
+        response = await client.get(f"/static/img/crops/{crop.key}.jpg")
+        assert response.status == 200, crop.key
+        assert response.headers["Content-Type"].startswith("image/jpeg")
+        body = await response.read()
+        assert body[:3] == b"\xff\xd8\xff" and 5_000 < len(body) < 200_000
+
+
+def test_the_photo_helper_knows_exactly_the_crops_in_the_database():
+    import re
+    from pathlib import Path
+
+    from db.reference_data import CROPS
+
+    script = (Path(__file__).resolve().parents[1] / "miniapp" / "static" / "js" / "ui.js").read_text(encoding="utf-8")
+    keys = set(re.search(r"new Set\(\[(.*?)\]\)", script).group(1).replace('"', "").replace(" ", "").split(","))
+    assert keys == {crop.key for crop in CROPS}

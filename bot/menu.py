@@ -14,9 +14,11 @@ from bot.states import Mode
 from config import Settings
 
 
-async def start(message: Message, state: FSMContext) -> None:
+async def start(message: Message, state: FSMContext, settings: Settings) -> None:
     await state.clear()
     await message.answer(join(texts.WELCOME, texts.HELP), reply_markup=main_menu())
+    if settings.miniapp_public_url:
+        await open_app(message, settings)
 
 
 async def help_(message: Message) -> None:

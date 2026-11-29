@@ -72,3 +72,13 @@ export function errorMessage(error) {
   return error && error.message && error.message.am ? error.message
     : M("ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።", "Something went wrong. Please try again.");
 }
+
+const CROP_KEYS = new Set(["teff", "maize", "onion", "coffee"]);
+
+/** A photo for a crop, or nothing when we have none (so an unknown crop never shows a broken image). */
+export function cropPhoto(key, size = "md") {
+  if (!CROP_KEYS.has(key)) return null;
+  const img = h("img", { class: `crop-photo ${size}`, src: `/static/img/crops/${key}.jpg`, alt: "", loading: "lazy", decoding: "async" });
+  img.addEventListener("error", () => img.remove());
+  return img;
+}

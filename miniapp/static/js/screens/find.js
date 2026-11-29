@@ -1,12 +1,13 @@
 import { api } from "../api.js";
 import { Recorder, micErrorMessage, micSupported } from "../recorder.js";
-import { banner, bi, errorMessage, fill, formatNumber, h, icon, M } from "../ui.js";
+import { banner, bi, cropPhoto, errorMessage, fill, formatNumber, h, icon, M } from "../ui.js";
 import { state } from "../state.js";
 
 export function listingCard(item) {
   return h("article", { class: "card listing" },
     h("div", { class: "card-head" },
-      h("div", {}, h("h3", {}, `${item.crop.am} · ${item.crop.en}`),
+      cropPhoto(item.crop.key, "sm"),
+      h("div", { class: "grow" }, h("h3", {}, `${item.crop.am} · ${item.crop.en}`),
         h("div", { class: "meta" }, `${formatNumber(item.quantity)} ${item.unit} · ${item.market.am} / ${item.market.en}`)),
       h("div", { class: "badges" },
         item.status !== "published" ? h("span", { class: "badge withdrawn" }, "ተወግዷል / Withdrawn") : null,
@@ -18,8 +19,8 @@ export function listingCard(item) {
     h("div", { class: "hint" }, `የተመዘገበው / Recorded ${item.confirmed_at.slice(0, 10)}`));
 }
 
-export default async function find() {
-  let crop = ""; let market = "";
+export default async function find([startCrop] = []) {
+  let crop = state.ref.crops.some((c) => c.key === startCrop) ? startCrop : ""; let market = "";
   const results = h("div", { "aria-live": "polite" });
   const input = h("input", { type: "search", placeholder: "ጤፍ አዳማ · teff in Adama", "aria-label": "Search", enterkeyhint: "search" });
   const marketSelect = h("select", { "aria-label": "Market" }, h("option", { value: "" }, "ሁሉም ገበያዎች / All markets"),
@@ -29,7 +30,7 @@ export default async function find() {
   function drawChips() {
     const all = [{ key: "", am: "ሁሉም", en: "All" }, ...state.ref.crops];
     chips.replaceChildren(...all.map((c) => h("button", { class: "chip", type: "button", "aria-pressed": String(c.key === crop),
-      onclick: () => { crop = c.key; drawChips(); search(); } }, `${c.am} / ${c.en}`)));
+      onclick: () => { crop = c.key; drawChips(); search(); } }, cropPhoto(c.key, "dot"), `${c.am} / ${c.en}`)));
   }
 
   async function search(heard) {

@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { banner, bi, errorMessage, fill, h, icon, M } from "../ui.js";
+import { banner, bi, cropPhoto, errorMessage, fill, h, icon, M } from "../ui.js";
 import { state } from "../state.js";
 
 const LABELS = {
@@ -94,6 +94,7 @@ export default async function review([draftId]) {
       data.fields.map((field) => h("label", { class: "field", for: `f-${field.name}` },
         h("span", { class: "field-head" }, bi(LABELS[field.name]), statusBadge(field)),
         control(field, state.ref, correct),
+        field.name === "crop" ? cropPhoto(field.value, "wide") : null,
         field.note ? h("div", { class: "hint" }, field.note) : null,
         field.candidates.length ? h("div", { class: "hint" }, `ምናልባት / Possible: ${field.candidates.join(", ")}`) : null,
         problems[field.name] ? h("div", { class: "error-text", role: "alert" }, problems[field.name]) : null)),
