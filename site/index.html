@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gebeya Voice (ገበያ ድምፅ) - Amharic voice marketplace assistant</title>
-  <meta name="description" content="Sell produce by voice in Amharic, find products and see recorded market prices in a Telegram bot. A person always confirms before anything is saved.">
-  <meta property="og:title" content="Gebeya Voice - Amharic voice marketplace assistant">
-  <meta property="og:description" content="A Telegram bot and Mini App for agricultural listings in Amharic. Open source.">
+  <meta name="description" content="በድምፅ ምርትዎን ይመዝግቡ፣ ምርት ይፈልጉ፣ የተመዘገበ ዋጋ ይመልከቱ። Sell produce by voice in Amharic, find products and see recorded market prices in a Telegram bot.">
+  <meta property="og:title" content="Gebeya Voice (ገበያ ድምፅ)">
+  <meta property="og:description" content="የአማርኛ የድምፅ ገበያ ረዳት በቴሌግራም · Amharic voice marketplace assistant on Telegram. Open source.">
   <meta property="og:type" content="website">
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="style.css">
@@ -14,74 +14,103 @@
 <body>
   <header class="hero">
     <div class="wrap">
-      <h1>Gebeya Voice <span lang="am">· ገበያ ድምፅ</span></h1>
-      <p>Speak your produce listing in Amharic, check what the app understood, then confirm.
-         Buyers find products and see recorded market prices with their source and date.</p>
+      <h1>ገበያ ድምፅ <span class="en-title">Gebeya Voice</span></h1>
+      <p lang="am">ምርትዎን በአማርኛ በድምፅ ይመዝግቡ፣ መተግበሪያው የሰማውን ያሳይዎታል፣ እርስዎ ያረጋግጣሉ። ገዢዎች ምርት ይፈልጋሉ፣ የተመዘገበ የገበያ ዋጋንም ከምንጩና ከቀኑ ጋር ይመለከታሉ።</p>
+      <p>Speak your produce listing in Amharic, check what the app understood, then confirm. Buyers find products and see recorded market prices with their source and date.</p>
       <div class="cta">
-        <a class="btn primary" href="https://t.me/GebeyaVoiceBot">Open the bot in Telegram</a>
-        <a class="btn ghost" href="https://github.com/SAMI477716/Gebeya_Voice">View the code on GitHub</a>
+        <a class="btn primary" href="https://t.me/GebeyaVoiceBot">ቦቱን በቴሌግራም ክፈት · Open the bot</a>
+        <a class="btn ghost" href="https://github.com/SAMI477716/Gebeya_Voice">ኮዱን በGitHub · View the code</a>
       </div>
     </div>
   </header>
 
   <main class="wrap">
     <section>
-      <h2>Try it</h2>
+      <h2>ይሞክሩት <span class="en">Try it</span></h2>
       <div class="grid">
         <div class="card">
-          <h3>1. Open the bot</h3>
-          <p>Tap <b>Open the bot in Telegram</b>, or scan the code with your phone. Then send <code>/start</code>.</p>
+          <h3>1. ቦቱን ይክፈቱ <span class="en">Open the bot</span></h3>
+          <p lang="am">«ቦቱን በቴሌግራም ክፈት» ን ይጫኑ ወይም በስልክዎ QR ኮዱን ይቃኙ። ከዚያ <code>/start</code> ይላኩ።</p>
+          <p class="en-p">Tap <b>Open the bot</b>, or scan the code with your phone. Then send <code>/start</code>.</p>
         </div>
         <div class="card">
-          <h3>2. Sell</h3>
-          <p>Tap <b>Sell</b> and type or speak, for example
-             <i>"20 quintal maize in Adama 3800 birr"</i>. Check the details, then press <b>Confirm</b>.</p>
+          <h3>2. ይሽጡ <span class="en">Sell</span></h3>
+          <p lang="am">ይጻፉ ወይም ይናገሩ፦ <i>«20 ኩንታል በቆሎ አዳማ 3800 ብር»</i>። ዝርዝሩን አይተው <b>አረጋግጥ</b> ን ይጫኑ።</p>
+          <p class="en-p">Type or speak, e.g. <i>"20 quintal maize in Adama 3800 birr"</i>. Check the details, then press <b>Confirm</b>.</p>
         </div>
         <div class="card">
-          <h3>3. Find and compare</h3>
-          <p>Tap <b>Find</b> for confirmed listings and <b>Prices</b> for recorded market prices. Send <code>/app</code> for the Mini App screens.</p>
+          <h3>3. ይፈልጉ <span class="en">Find</span></h3>
+          <p lang="am">የተረጋገጡ ምርቶችን ለማየት <b>ፈልግ</b>፣ የተመዘገበ ዋጋ ለማየት <b>ዋጋ</b> ን ይጫኑ።</p>
+          <p class="en-p">Tap <b>Find</b> for confirmed listings and <b>Prices</b> for recorded market prices.</p>
         </div>
         <div class="card" style="display:flex;align-items:center;justify-content:center">
           <div class="qr"><img src="bot-qr.svg" alt="QR code that opens the Gebeya Voice bot in Telegram"></div>
         </div>
       </div>
-      <p class="notice"><b>Please note:</b> this page is only a launcher. The bot itself runs on a separate
-        server and is not hosted on this site. If it does not answer, it is offline at the moment; please try again later.
-        All listings and prices in the pilot are <b>demo data</b>, not real sellers or official prices.</p>
+      <p class="notice" lang="am"><b>ማሳሰቢያ፦</b> ይህ ገጽ ቦቱን መክፈቻ ብቻ ነው። ቦቱ በራሱ ሌላ አገልጋይ ላይ ይሠራል፤ ካልመለሰ ለጊዜው ጠፍቷል ማለት ነው፤ ቆይተው ይሞክሩ። በሙከራው ውስጥ ያሉ ዝርዝሮችና ዋጋዎች <b>የናሙና መረጃ</b> ናቸው፤ እውነተኛ ሻጮች ወይም ይፋዊ ዋጋዎች አይደሉም።</p>
+      <p class="notice"><b>Please note:</b> this page is only a launcher. The bot runs on a separate server and is not hosted here. If it does not answer, it is offline at the moment; please try again later. Listings and prices in the pilot are <b>demo data</b>, not real sellers or official prices.</p>
+    </section>
+
+    <section id="how-to">
+      <h2>ሚኒ አፕን እንዴት መጠቀም <span class="en">How to use the Mini App</span></h2>
+      <p lang="am">ሚኒ አፕ በቴሌግራም ውስጥ በሙሉ ስክሪን ይከፈታል። ቦቱ ላይ <code>/start</code> ወይም <code>/app</code> ይላኩና <b>ሚኒ አፕ · Mini App</b> ን ይጫኑ (ወይም ከመልእክት ሳጥኑ ቀጥሎ ያለውን የምናሌ አዝራር)።</p>
+      <p class="en-p">The Mini App opens full screen inside Telegram. Send <code>/start</code> or <code>/app</code> to the bot and tap <b>Mini App</b> (or the menu button next to the message box).</p>
+      <ol class="steps">
+        <li><b>ሽጥ · Sell</b><span lang="am">«በድምፅ» ን ይምረጡ፣ ማይክራፎኑን ተጭነው ይናገሩ፣ ሲጨርሱ እንደገና ይጫኑ። ወይም «በጽሑፍ» ይጻፉ።</span><span class="en-p">Choose <i>Voice</i>, tap the microphone, speak, tap again to stop. Or choose <i>Text</i> and type.</span></li>
+        <li><b>አረጋግጥ · Review</b><span lang="am">መተግበሪያው የሰማውንና ያወጣቸውን መስኮች ይመልከቱ፤ የተሳሳተውን ያርሙ፤ ሳጥኑን ምልክት አድርገው «አረጋግጥና አስቀምጥ» ን ይጫኑ። እስከዚያ ምንም አይቀመጥም።</span><span class="en-p">Check what it heard and each field, fix mistakes, tick the box and press <i>Confirm and save</i>. Nothing is saved before that.</span></li>
+        <li><b>ፈልግ · Find</b><span lang="am">ምርቱን ከፎቶው ይምረጡ ወይም ይፈልጉ (በጽሑፍ ወይም በድምፅ)፣ ገበያ ይምረጡ።</span><span class="en-p">Pick a crop by its photo, or search by text or voice, and choose a market.</span></li>
+        <li><b>ዋጋ · Prices</b><span lang="am">ሰብል (እና ገበያ) ይምረጡ። ዋጋው ከምንጩና ከቀኑ ጋር ይታያል፤ ያረጀ ከሆነ «ያረጀ» ይባላል። የቀጥታ የገበያ ዋጋ አይደለም።</span><span class="en-p">Choose a crop (and market). The price shows its source and date and is marked <i>Outdated</i> when old. It is never a live price.</span></li>
+        <li><b>የእኔ · Mine</b><span lang="am">የራስዎን ዝርዝሮች ይመልከቱ ወይም «አስወግድ» ን ይጫኑ።</span><span class="en-p">See your own listings, or tap <i>Withdraw</i> to remove one.</span></li>
+      </ol>
+      <p class="hint" lang="am">ሚኒ አፕ ካልከፈተ ቦቱ ላይ <code>/app</code> እንደገና ይላኩና አዲሱን አዝራር ይጫኑ። የቆዩ አዝራሮች የድሮ አድራሻ ይዘው ሊሆኑ ይችላሉ።</p>
+      <p class="hint en-p">If the Mini App does not open, send <code>/app</code> again and tap the new button. Older buttons may still hold an old address.</p>
     </section>
 
     <section>
-      <h2>What it looks like</h2>
+      <h2>ምርቶች <span class="en">Crops in the pilot</span></h2>
+      <div class="crops">
+        <figure><img src="img/teff.jpg" alt="Teff" loading="lazy"><figcaption>ጤፍ · Teff</figcaption></figure>
+        <figure><img src="img/maize.jpg" alt="Maize" loading="lazy"><figcaption>በቆሎ · Maize</figcaption></figure>
+        <figure><img src="img/onion.jpg" alt="Onion" loading="lazy"><figcaption>ሽንኩርት · Onion</figcaption></figure>
+        <figure><img src="img/coffee.jpg" alt="Coffee" loading="lazy"><figcaption>ቡና · Coffee</figcaption></figure>
+      </div>
+      <p class="hint">የምርት ፎቶዎች በAI የተሠሩ ማሳያዎች ናቸው። · Crop photos are AI-generated illustrations, not photos of real stock.</p>
+    </section>
+
+    <section>
+      <h2>ስክሪኖች <span class="en">What it looks like</span></h2>
       <div class="shots">
-        <figure><img src="img/miniapp-home.png" alt="Mini App home screen" loading="lazy"><figcaption>Home</figcaption></figure>
-        <figure><img src="img/miniapp-review.png" alt="Review screen showing what the app heard and the proposed fields" loading="lazy"><figcaption>Review before saving</figcaption></figure>
-        <figure><img src="img/miniapp-prices.png" alt="Price screen showing a recorded, outdated demo price with source and date" loading="lazy"><figcaption>Recorded prices, never "live"</figcaption></figure>
+        <figure><img src="img/miniapp-home.png" alt="Mini App home screen" loading="lazy"><figcaption>መነሻ · Home</figcaption></figure>
+        <figure><img src="img/miniapp-review.png" alt="Review screen showing what the app heard and the proposed fields" loading="lazy"><figcaption>ከማስቀመጥ በፊት ማረጋገጫ · Review before saving</figcaption></figure>
+        <figure><img src="img/miniapp-prices.png" alt="Price screen showing a recorded, outdated demo price with source and date" loading="lazy"><figcaption>የተመዘገበ ዋጋ · Recorded prices</figcaption></figure>
       </div>
     </section>
 
     <section>
-      <h2>Principles</h2>
+      <h2>መርሆዎች <span class="en">Principles</span></h2>
       <ul>
-        <li><b>A person confirms.</b> Speech recognition only proposes. Nothing is saved without an explicit confirmation.</li>
-        <li><b>Nothing is invented.</b> A missing price, date or place stays missing.</li>
-        <li><b>Asking prices and market prices are separate.</b> A seller's asking price is never shown as a market price.</li>
-        <li><b>Prices show their source and date.</b> Old ones are labelled outdated and never called live.</li>
+        <li><b>ሰው ያረጋግጣል።</b> ድምፅ ማወቂያው ጥቆማ ብቻ ነው፤ ያለ ግልጽ ማረጋገጫ ምንም አይቀመጥም። <span class="en-p">A person confirms. Speech recognition only proposes; nothing is saved without explicit confirmation.</span></li>
+        <li><b>ምንም አይፈጠርም።</b> ያልተጠቀሰ ዋጋ፣ ቀን ወይም ቦታ ባዶ ሆኖ ይቆያል። <span class="en-p">Nothing is invented. A missing price, date or place stays missing.</span></li>
+        <li><b>መጠየቂያ ዋጋና የገበያ ዋጋ የተለያዩ ናቸው።</b> <span class="en-p">Asking prices and market prices are separate.</span></li>
+        <li><b>ዋጋዎች ምንጭና ቀን ያሳያሉ፤</b> ያረጁት ተብለው ይሰየማሉ፣ በፍጹም «ቀጥታ» አይባሉም። <span class="en-p">Prices show source and date; old ones are labelled outdated and never called live.</span></li>
       </ul>
     </section>
 
     <section>
-      <h2>Honest limits</h2>
+      <h2>ገደቦች <span class="en">Honest limits</span></h2>
       <ul>
-        <li>The Amharic speech model makes many mistakes (about 53% word error rate on long, formal test speech; short market sentences are not yet measured). That is why every listing needs confirmation.</li>
-        <li>All Amharic wording was written by an AI assistant and has not been reviewed by a native speaker.</li>
-        <li>Pilot with demo data and five markets. No payments, chat, or notifications.</li>
+        <li lang="am">የአማርኛ ድምፅ ማወቂያው ብዙ ስህተት ይሠራል (በረጅም መደበኛ የሙከራ ንግግር ላይ ወደ 53% የቃል ስህተት)። አጫጭር የገበያ ዓረፍተ ነገሮች ገና አልተለኩም። ለዚህ ነው እያንዳንዱ ዝርዝር ማረጋገጫ የሚያስፈልገው።</li>
+        <li class="en-p">The Amharic speech model makes many mistakes (about 53% word error on long, formal test speech; short market sentences are not yet measured). That is why every listing needs confirmation.</li>
+        <li lang="am">የአማርኛው ጽሑፍ ሁሉ በAI ረዳት የተጻፈ ነው፤ በአማርኛ ተናጋሪ ገና አልተገመገመም።</li>
+        <li class="en-p">All Amharic wording was written by an AI assistant and has not been reviewed by a native speaker.</li>
+        <li><span lang="am">የሙከራ ጊዜ፣ የናሙና መረጃ፣ አምስት ገበያዎች። ክፍያ፣ ውይይት ወይም ማሳወቂያ የለም።</span> <span class="en-p">Pilot with demo data and five markets. No payments, chat or notifications.</span></li>
       </ul>
     </section>
   </main>
 
   <footer>
     <div class="wrap">
-      Open source (Apache-2.0) &middot; Speech model: BuzzASR/amharic (MIT) &middot;
+      ክፍት ምንጭ (Apache-2.0) &middot; Open source (Apache-2.0) &middot; Speech model: BuzzASR/amharic (MIT) &middot;
       Evaluation data: Leyu Amharic datasets (CC BY 4.0) &middot;
       <a href="https://github.com/SAMI477716/Gebeya_Voice">Source code</a>
     </div>

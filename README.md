@@ -10,12 +10,32 @@ source and date. Open source (Apache-2.0).
 
 ## Try it
 
+- **Website (launcher, Amharic and English):** <https://gebeya-voice.vercel.app/>. It is a static page with a QR code
+  that opens the bot. The Mini App and the bot are **not** hosted on Vercel; see
+  [Deploying publicly](#deploying-publicly).
 - **Telegram bot:** [@GebeyaVoiceBot](https://t.me/GebeyaVoiceBot). Send `/start`, tap **Sell**, and type or speak
   `20 quintal maize in Adama 3800 birr`. The bot answers only while its server is running.
-- **Mini App screens:** send `/app` to the bot, or run `python -m scripts.dev_miniapp --fake-voice` to see them in a browser.
+- **Mini App:** send `/start` or `/app` to the bot and tap the **Mini App** button. It opens full screen. See
+  [How to use the Mini App](#how-to-use-the-mini-app). To preview it in a browser with no Telegram, run
+  `python -m scripts.dev_miniapp --fake-voice`.
 - **Run it yourself:** see [Quick start](#quick-start-run-the-app) (several steps need no tokens).
-- **Launcher page:** [`site/`](site/) is a static page with a QR code that opens the bot. It is what you would publish
-  on Vercel (see [Deploying publicly](#deploying-publicly)).
+
+## How to use the Mini App
+
+1. **Open it.** In Telegram open [@GebeyaVoiceBot](https://t.me/GebeyaVoiceBot), send `/start` (or `/app`) and tap the
+   **Mini App** button, or use the menu button next to the message box. On Telegram 8.0 or newer it opens full screen.
+2. **Sell (ሽጥ).** Choose **Voice (በድምፅ)**, tap the microphone, speak, tap again to stop and press **Use this voice
+   note**. Or choose **Text (በጽሑፍ)** and type, for example `20 quintal maize in Adama 3800 birr`.
+3. **Review (አረጋግጥ).** Check what the app heard and every field, fix mistakes, tick the box and press **Confirm and
+   save (አረጋግጥና አስቀምጥ)**. Nothing is saved before that.
+4. **Find (ፈልግ).** Pick a crop by its photo (or from the home screen), search by text or voice, and choose a market.
+5. **Prices (ዋጋ).** Choose a crop and optionally a market. Each price shows its source and date and is marked
+   *Outdated* when old. Demo prices are labelled DEMO and are never live prices.
+6. **Mine (የእኔ).** See your own listings and withdraw one if needed.
+
+If it says "failed to load" or "couldn't connect", the demo server is offline or its public address changed. Wait a
+moment, send `/app` to the bot again and tap the **new** button (old buttons keep the old address). Crop photos are
+AI-generated illustrations, not photos of real stock.
 
 | Mini App: home | Review before saving | Recorded prices |
 |---|---|---|
@@ -49,7 +69,7 @@ Not included (out of scope for this pilot): notifications, alerts, other languag
 - **Amharic wording is unreviewed.** All Amharic text, number words and unit spellings were written by an AI assistant and
   have not been checked by a native speaker.
 - **Demo data.** The listings and prices are illustrative, labelled DEMO, and not official. No real market data is included.
-- **Tested manually only by the project owner in Telegram.** Automated tests (over 330) cover the logic, the web API, the
+- **Tested manually only by the project owner in Telegram.** Automated tests (over 340) cover the logic, the web API, the
   bot flows (with a simulated Telegram) and the dashboard. There has been no user study with sellers or buyers.
 - **Platforms.** Developed and tested on Linux. Reviewed for Windows but not fully run there (see Windows notes below).
 - **Hosting.** There is no production deployment. The demo runs from a single machine and can be offline.
@@ -151,6 +171,10 @@ Copy the printed `https://....trycloudflare.com` address into `.env` as `MINIAPP
 (Ctrl+C) and start it again with `python -m bot`. Send `/app` to the bot and tap **Open**. The address changes
 every time the tunnel restarts; when it does, update `.env`, restart the bot and send `/app` again (old buttons
 keep the old address).
+
+The bot registers its `/` command menu (`/start`, `/sell`, `/find`, `/price`, `/mylistings`, `/app`, ...) at startup, with an
+Amharic variant. For a bigger Mini App launch, optionally open BotFather, choose your bot, **Bot Settings, Configure
+Mini App** and set the launch mode to full size; the app also requests fullscreen itself when Telegram supports it.
 
 ### Windows notes
 
@@ -263,7 +287,7 @@ change whenever the tunnel is restarted, so they are for demos only. See [Deploy
 | `tests/` | pytest tests |
 | `docs/` | Source-of-truth project documents |
 | `scripts/` | `check_env.py` (environment check), `text_cli.py` (terminal demo), `dev_miniapp.py` (browser preview) |
-| `site/`, `vercel.json` | Static launcher page for the bot (QR code, screenshots) |
+| `site/`, `vercel.json` | Static launcher page for the bot (QR code, how-to, screenshots, in Amharic and English) |
 
 ## More detail
 
@@ -337,7 +361,7 @@ Prices and free-tier terms change, so check each provider's current terms. Host 
 send private user audio to a third-party speech service. Before going public also: turn on the submission allowlist,
 back up the SQLite file on a schedule, and use fresh tokens. A Dockerfile and a deployment guide are not written yet.
 
-**Vercel.** Vercel can host only the static launcher page in [`site/`](site/), not the bot. `vercel.json` already points
+**Vercel.** Vercel hosts only the static, bilingual launcher page in [`site/`](site/) (<https://gebeya-voice.vercel.app/>), not the bot or the Mini App. The Mini App is served by the bot's own server (`MINIAPP_PUBLIC_URL`); in the demo that is a temporary Cloudflare tunnel, which is why "Error 1033" or "failed to load" appears whenever the demo machine sleeps or the tunnel restarts. A permanent fix needs an always-on host with a fixed HTTPS address. `vercel.json` already points
 the output at `site/`. When importing the repository, set **Root Directory** to `site` and leave the framework preset on
 "Other" with no build command. The page links to the Telegram bot, which keeps running on its own server.
 

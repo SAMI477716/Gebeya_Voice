@@ -24,3 +24,15 @@ h2 { color: var(--green); margin: 0 0 14px; }
 .shots figcaption { text-align: center; color: var(--muted); font-size: .9rem; margin-top: 8px; }
 ol, ul { padding-left: 1.25rem; }
 footer { margin-top: 48px; padding: 24px 0 40px; background: var(--sand2); color: var(--muted); font-size: .92rem; }
+
+.en { font-weight: 400; font-size: .62em; color: var(--muted); margin-left: .35em; }
+.hero .en-title { font-weight: 400; font-size: .55em; opacity: .85; margin-left: .35em; }
+.en-p { color: var(--muted); font-size: .94em; }
+.card p.en-p, .hero p:nth-of-type(2) { margin-top: 4px; }
+.hint { color: var(--muted); font-size: .92rem; }
+.steps { padding-left: 1.2rem; display: grid; gap: 14px; }
+.steps li span { display: block; }
+.crops { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.crops figure { margin: 0; background: #fff; border-radius: 16px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.crops img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; }
+.crops figcaption { padding: 8px 12px 12px; font-weight: 700; color: var(--green); }
