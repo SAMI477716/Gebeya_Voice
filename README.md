@@ -112,7 +112,12 @@ AI-generated illustrations, not photos of real stock.
 
 ## Architecture
 
-Three frontends, one shared backend:
+![Gebeya Voice architecture: three frontends and a static website on top, shared services with a confirmation gate, a speech and extraction pipeline, and one SQLite database](docs/architecture.png)
+
+<sub>Vector source: [`docs/architecture.svg`](docs/architecture.svg). The colours show where each part is hosted.</sub>
+
+<details>
+<summary>Text version of the diagram</summary>
 
 ```
 Telegram bot (Aiogram 3)   Telegram Mini App (aiohttp + static page)   Streamlit dashboard
@@ -124,6 +129,8 @@ Telegram bot (Aiogram 3)   Telegram Mini App (aiohttp + static page)   Streamlit
                          |
                   db/store.py (sqlite3) -> data/gebeya.db
 ```
+
+</details>
 
 A listing can only be created by `services/drafts.confirm_draft`, after the user confirms. The Mini App reuses the same
 services and verifies Telegram's signed `initData` on the server. The full flow, component responsibilities and the

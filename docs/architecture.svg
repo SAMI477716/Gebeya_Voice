@@ -1,0 +1,179 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1640" height="1160" viewBox="0 0 1640 1160" font-family="'Segoe UI','Noto Sans','Noto Sans Ethiopic','Nirmala UI',Helvetica,Arial,sans-serif">
+<defs>
+<marker id="a-12466e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#12466e"/></marker>
+<marker id="a-c2255c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#c2255c"/></marker>
+<marker id="a-1f2937" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#1f2937"/></marker>
+<marker id="a-e07a1f" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#e07a1f"/></marker>
+<marker id="a-2d6a4f" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#2d6a4f"/></marker>
+<marker id="a-0f766e" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#0f766e"/></marker>
+<linearGradient id="hero" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1b4332"/><stop offset="1" stop-color="#40916c"/></linearGradient>
+<filter id="sh" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#000" flood-opacity=".12"/></filter>
+</defs>
+<rect x="0" y="0" width="1640" height="1160" rx="0" fill="#fbf8f1" />
+<rect x="30" y="24" width="1580" height="92" rx="20" fill="url(#hero)" />
+<text x="64" y="76" font-size="34" font-weight="700" fill="#fff" text-anchor="start">ገበያ ድምፅ · Gebeya Voice</text>
+<text x="64" y="102" font-size="17" font-weight="400" fill="#d8f3dc" text-anchor="start">Architecture: three frontends, one shared backend, one confirmation gate</text>
+<rect x="1380" y="56" width="166" height="28" rx="14" fill="#ffd166" />
+<text x="1394" y="77" font-size="14" font-weight="700" fill="#5c3b00" text-anchor="start">Pilot · demo data</text>
+<text x="40" y="158" font-size="12" font-weight="700" fill="#52606d" text-anchor="start">WHO USES IT</text>
+<rect x="40" y="168" width="300" height="62" rx="31" fill="#e5e7eb" />
+<text x="190.0" y="196" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Visitor or judge</text>
+<text x="190.0" y="217" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">finds the project, reads the how-to</text>
+<rect x="380" y="168" width="760" height="62" rx="31" fill="#d8f3dc" />
+<text x="760.0" y="196" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Seller · Buyer  (in Telegram, on a phone)</text>
+<text x="760.0" y="217" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">speaks or types a listing · searches products and prices</text>
+<rect x="1180" y="168" width="440" height="62" rx="31" fill="#e0f0ff" />
+<text x="1400.0" y="196" font-size="17" font-weight="700" fill="#1f2937" text-anchor="middle">Operator or judge</text>
+<text x="1400.0" y="217" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">reviews data, records prices, checks speech accuracy</text>
+<text x="40" y="270" font-size="12" font-weight="700" fill="#52606d" text-anchor="start">FRONTENDS</text>
+<rect x="40" y="280" width="300" height="192" rx="16" fill="#fff" stroke="#111827" stroke-width="2.2" filter="url(#sh)"/>
+<rect x="40" y="280" width="300" height="8" rx="4" fill="#111827" />
+<text x="60" y="320" font-size="21" font-weight="700" fill="#111827" text-anchor="start">Website</text>
+<text x="60" y="342" font-size="14" font-weight="600" fill="#52606d" text-anchor="start">static HTML and CSS</text>
+<text x="60" y="370" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">QR code, how-to guide, screenshots</text>
+<text x="60" y="391" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Amharic and English</text>
+<text x="60" y="412" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Opens the bot. Hosts no logic or data</text>
+<rect x="60" y="436" width="65" height="24" rx="12" fill="#111827" />
+<text x="71" y="453" font-size="12.5" font-weight="700" fill="#fff" text-anchor="start">Vercel</text>
+<rect x="380" y="280" width="360" height="192" rx="16" fill="#fff" stroke="#2d6a4f" stroke-width="2.2" filter="url(#sh)"/>
+<rect x="380" y="280" width="360" height="8" rx="4" fill="#2d6a4f" />
+<text x="400" y="320" font-size="21" font-weight="700" fill="#2d6a4f" text-anchor="start">Telegram bot</text>
+<text x="400" y="342" font-size="14" font-weight="600" fill="#52606d" text-anchor="start">Aiogram 3 · long polling</text>
+<text x="400" y="370" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Chat menu, buttons, voice notes</text>
+<text x="400" y="391" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">/start /sell /find /price /mylistings /app</text>
+<text x="400" y="412" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Amharic first, English alongside</text>
+<rect x="400" y="436" width="109" height="24" rx="12" fill="#0f766e" />
+<text x="411" y="453" font-size="12.5" font-weight="700" fill="#fff" text-anchor="start">Demo machine</text>
+<rect x="780" y="280" width="360" height="192" rx="16" fill="#fff" stroke="#2d6a4f" stroke-width="2.2" filter="url(#sh)"/>
+<rect x="780" y="280" width="360" height="8" rx="4" fill="#2d6a4f" />
+<text x="800" y="320" font-size="21" font-weight="700" fill="#2d6a4f" text-anchor="start">Telegram Mini App</text>
+<text x="800" y="342" font-size="14" font-weight="600" fill="#52606d" text-anchor="start">aiohttp JSON API + plain JavaScript</text>
+<text x="800" y="370" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Five screens, full screen, crop photos</text>
+<text x="800" y="391" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Records voice with the browser</text>
+<text x="800" y="412" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Checks Telegram&#x27;s signed initData</text>
+<rect x="800" y="436" width="253" height="24" rx="12" fill="#0f766e" />
+<text x="811" y="453" font-size="12.5" font-weight="700" fill="#fff" text-anchor="start">Demo machine + Cloudflare tunnel</text>
+<rect x="1180" y="280" width="440" height="192" rx="16" fill="#fff" stroke="#c2255c" stroke-width="2.2" filter="url(#sh)"/>
+<rect x="1180" y="280" width="440" height="8" rx="4" fill="#c2255c" />
+<text x="1200" y="320" font-size="21" font-weight="700" fill="#c2255c" text-anchor="start">Operator dashboard</text>
+<text x="1200" y="342" font-size="14" font-weight="600" fill="#52606d" text-anchor="start">Streamlit · password protected</text>
+<text x="1200" y="370" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Overview, listings, market prices, speech eval</text>
+<text x="1200" y="391" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Record then confirm price observations</text>
+<text x="1200" y="412" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">CSV export. Never shows IDs or transcripts</text>
+<rect x="1200" y="436" width="370" height="24" rx="12" fill="#c2255c" />
+<text x="1211" y="453" font-size="12.5" font-weight="700" fill="#fff" text-anchor="start">Streamlit Community Cloud (own demo DB) or local</text>
+<line x1="190" y1="230" x2="190" y2="280" stroke="#111827" stroke-width="2.6" marker-end="url(#a-111827)"/>
+<line x1="560" y1="230" x2="560" y2="280" stroke="#2d6a4f" stroke-width="2.6" marker-end="url(#a-2d6a4f)"/>
+<line x1="960" y1="230" x2="960" y2="280" stroke="#2d6a4f" stroke-width="2.6" marker-end="url(#a-2d6a4f)"/>
+<line x1="1400" y1="230" x2="1400" y2="280" stroke="#c2255c" stroke-width="2.6" marker-end="url(#a-c2255c)"/>
+<line x1="340" y1="388" x2="380" y2="388" stroke="#111827" stroke-width="2.6" marker-end="url(#a-111827)"/>
+<line x1="740" y1="400" x2="780" y2="400" stroke="#2d6a4f" stroke-width="2.6" marker-end="url(#a-2d6a4f)"/>
+<line x1="780" y1="400" x2="740" y2="400" stroke="#2d6a4f" stroke-width="2.6" marker-end="url(#a-2d6a4f)"/>
+<text x="40" y="512" font-size="12" font-weight="700" fill="#52606d" text-anchor="start">SHARED BACKEND</text>
+<rect x="380" y="522" width="1240" height="190" rx="18" fill="#fff" stroke="#2d6a4f" stroke-width="2.4" filter="url(#sh)"/>
+<rect x="380" y="522" width="1240" height="8" rx="4" fill="#2d6a4f" />
+<text x="404" y="562" font-size="22" font-weight="700" fill="#2d6a4f" text-anchor="start">services/</text>
+<text x="512" y="562" font-size="15" font-weight="600" fill="#52606d" text-anchor="start">the one set of business rules, identical in the bot, the Mini App and the dashboard</text>
+<rect x="404" y="584" width="200" height="78" rx="12" fill="#d8f3dc" />
+<text x="504" y="609" font-size="17" font-weight="700" fill="#1b4332" text-anchor="middle">drafts</text>
+<text x="504" y="630" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">propose, review, correct</text>
+<text x="504" y="648" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">confirm or cancel</text>
+<rect x="618" y="584" width="200" height="78" rx="12" fill="#d8f3dc" />
+<text x="718" y="609" font-size="17" font-weight="700" fill="#1b4332" text-anchor="middle">listings</text>
+<text x="718" y="630" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">find by crop and market</text>
+<text x="718" y="648" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">honest &quot;not recorded&quot;</text>
+<rect x="832" y="584" width="200" height="78" rx="12" fill="#d8f3dc" />
+<text x="932" y="609" font-size="17" font-weight="700" fill="#1b4332" text-anchor="middle">prices</text>
+<text x="932" y="630" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">source, date, market, unit</text>
+<text x="932" y="648" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">labelled Outdated when old</text>
+<rect x="1046" y="584" width="200" height="78" rx="12" fill="#d8f3dc" />
+<text x="1146" y="609" font-size="17" font-weight="700" fill="#1b4332" text-anchor="middle">voice</text>
+<text x="1146" y="630" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">voice note to draft</text>
+<text x="1146" y="648" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">audio kept in memory only</text>
+<rect x="1260" y="584" width="200" height="78" rx="12" fill="#d8f3dc" />
+<text x="1360" y="609" font-size="17" font-weight="700" fill="#1b4332" text-anchor="middle">display</text>
+<text x="1360" y="630" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">bilingual wording</text>
+<text x="1360" y="648" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">shared by every frontend</text>
+<rect x="404" y="672" width="1192" height="30" rx="15" fill="#fde8d0" stroke="#e07a1f" stroke-width="1.6" />
+<text x="1000" y="693" font-size="14" font-weight="700" fill="#8a4b08" text-anchor="middle">CONFIRMATION GATE · only confirm_draft() can create a listing, and only after the user confirms</text>
+<line x1="560" y1="472" x2="560" y2="522" stroke="#2d6a4f" stroke-width="3" marker-end="url(#a-2d6a4f)"/>
+<line x1="960" y1="472" x2="960" y2="522" stroke="#2d6a4f" stroke-width="3" marker-end="url(#a-2d6a4f)"/>
+<line x1="1400" y1="472" x2="1400" y2="522" stroke="#2d6a4f" stroke-width="3" marker-end="url(#a-2d6a4f)"/>
+<text x="190" y="560" font-size="13" font-weight="700" fill="#52606d" text-anchor="middle">The website has no backend:</text>
+<text x="190" y="580" font-size="13" font-weight="400" fill="#52606d" text-anchor="middle">it only links to the bot</text>
+<text x="40" y="746" font-size="12" font-weight="700" fill="#52606d" text-anchor="start">SPEECH AND EXTRACTION</text>
+<rect x="380" y="756" width="840" height="150" rx="18" fill="#fff" stroke="#e07a1f" stroke-width="2.2" filter="url(#sh)"/>
+<rect x="380" y="756" width="840" height="8" rx="4" fill="#e07a1f" />
+<rect x="400" y="790" width="182" height="100" rx="12" fill="#f3f4f6" />
+<text x="491" y="818" font-size="15.5" font-weight="700" fill="#1f2937" text-anchor="middle">Voice note</text>
+<text x="491" y="842" font-size="12.5" font-weight="600" fill="#52606d" text-anchor="middle">OGG or WebM</text>
+<text x="491" y="861" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">from the bot or the Mini App</text>
+<line x1="584" y1="840" x2="604" y2="840" stroke="#e07a1f" stroke-width="2.4" marker-end="url(#a-e07a1f)"/>
+<rect x="604" y="790" width="182" height="100" rx="12" fill="#fde8d0" />
+<text x="695" y="818" font-size="15.5" font-weight="700" fill="#8a4b08" text-anchor="middle">audio/preprocess</text>
+<text x="695" y="842" font-size="12.5" font-weight="600" fill="#52606d" text-anchor="middle">ffmpeg to 16 kHz mono</text>
+<text x="695" y="861" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">split into chunks</text>
+<line x1="788" y1="840" x2="808" y2="840" stroke="#e07a1f" stroke-width="2.4" marker-end="url(#a-e07a1f)"/>
+<rect x="808" y="790" width="182" height="100" rx="12" fill="#fde8d0" />
+<text x="899" y="818" font-size="15.5" font-weight="700" fill="#8a4b08" text-anchor="middle">asr/transcribe</text>
+<text x="899" y="842" font-size="12.5" font-weight="600" fill="#52606d" text-anchor="middle">BuzzASR/amharic</text>
+<text x="899" y="861" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">Whisper-based, CPU, bfloat16</text>
+<line x1="992" y1="840" x2="1012" y2="840" stroke="#e07a1f" stroke-width="2.4" marker-end="url(#a-e07a1f)"/>
+<rect x="1012" y="790" width="182" height="100" rx="12" fill="#fde8d0" />
+<text x="1103" y="818" font-size="15.5" font-weight="700" fill="#8a4b08" text-anchor="middle">asr/extract_fields</text>
+<text x="1103" y="842" font-size="12.5" font-weight="600" fill="#52606d" text-anchor="middle">rule-based, not AI</text>
+<text x="1103" y="861" font-size="12.5" font-weight="400" fill="#52606d" text-anchor="middle">never invents a value</text>
+<line x1="700" y1="712" x2="700" y2="756" stroke="#e07a1f" stroke-width="2.6" marker-end="url(#a-e07a1f)"/>
+<text x="716" y="738" font-size="12" font-weight="700" fill="#e07a1f" text-anchor="start">voice</text>
+<line x1="1000" y1="756" x2="1000" y2="712" stroke="#e07a1f" stroke-width="2.6" marker-end="url(#a-e07a1f)"/>
+<text x="1016" y="738" font-size="12" font-weight="700" fill="#e07a1f" text-anchor="start">proposed fields (a draft)</text>
+<rect x="1280" y="756" width="340" height="150" rx="18" fill="#e0f0ff" />
+<text x="1300" y="790" font-size="17" font-weight="700" fill="#12466e" text-anchor="start">Design rules</text>
+<text x="1300" y="818.0" font-size="13.5" font-weight="400" fill="#12466e" text-anchor="start">Recognition proposes; a person confirms.</text>
+<text x="1300" y="838.5" font-size="13.5" font-weight="400" fill="#12466e" text-anchor="start">Missing values stay missing, never invented.</text>
+<text x="1300" y="859.0" font-size="13.5" font-weight="400" fill="#12466e" text-anchor="start">Asking prices and market prices are separate.</text>
+<text x="1300" y="879.5" font-size="13.5" font-weight="400" fill="#12466e" text-anchor="start">Prices always show source and date.</text>
+<text x="1300" y="900.0" font-size="13.5" font-weight="400" fill="#12466e" text-anchor="start">Audio is never stored or shared.</text>
+<text x="40" y="940" font-size="12" font-weight="700" fill="#52606d" text-anchor="start">DATA</text>
+<rect x="380" y="950" width="1240" height="120" rx="18" fill="#fff" stroke="#0f766e" stroke-width="2.2" filter="url(#sh)"/>
+<rect x="380" y="950" width="1240" height="8" rx="4" fill="#0f766e" />
+<text x="404" y="988" font-size="20" font-weight="700" fill="#0f766e" text-anchor="start">SQLite · data/gebeya.db</text>
+<text x="690" y="988" font-size="14" font-weight="600" fill="#52606d" text-anchor="start">one file, created on first start; db/store.py is the only code that touches it</text>
+<rect x="404" y="1004" width="214" height="52" rx="10" fill="#d5f3ef" />
+<text x="511.0" y="1026" font-size="14.5" font-weight="700" fill="#0f766e" text-anchor="middle">users</text>
+<rect x="630" y="1004" width="214" height="52" rx="10" fill="#d5f3ef" />
+<text x="737.0" y="1026" font-size="14.5" font-weight="700" fill="#0f766e" text-anchor="middle">drafts</text>
+<text x="737.0" y="1045" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">pending, confirmed, cancelled</text>
+<rect x="856" y="1004" width="214" height="52" rx="10" fill="#d5f3ef" />
+<text x="963.0" y="1026" font-size="14.5" font-weight="700" fill="#0f766e" text-anchor="middle">listings</text>
+<text x="963.0" y="1045" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">seller asking price</text>
+<rect x="1082" y="1004" width="250" height="52" rx="10" fill="#d5f3ef" />
+<text x="1207.0" y="1026" font-size="14.5" font-weight="700" fill="#0f766e" text-anchor="middle">price_observations</text>
+<text x="1207.0" y="1045" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">observed market price</text>
+<rect x="1344" y="1004" width="214" height="52" rx="10" fill="#d5f3ef" />
+<text x="1451.0" y="1026" font-size="14.5" font-weight="700" fill="#0f766e" text-anchor="middle">crops · markets</text>
+<text x="1451.0" y="1045" font-size="12" font-weight="400" fill="#52606d" text-anchor="middle">reference data</text>
+<line x1="1250" y1="712" x2="1250" y2="950" stroke="#0f766e" stroke-width="3" marker-end="url(#a-0f766e)"/>
+<text x="1262" y="935" font-size="12" font-weight="700" fill="#0f766e" text-anchor="start">read and write</text>
+<line x1="500" y1="906" x2="500" y2="950" stroke="#e07a1f" stroke-width="2.6" marker-end="url(#a-e07a1f)"/>
+<text x="516" y="932" font-size="12" font-weight="700" fill="#e07a1f" text-anchor="start">drafts</text>
+<text x="40" y="724" font-size="12" font-weight="400" fill="#1f2937" text-anchor="start"></text>
+<rect x="40" y="756" width="300" height="150" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="60" y="786" font-size="16" font-weight="700" fill="#1f2937" text-anchor="start">Outside services</text>
+<text x="60" y="812" font-size="13.5" font-weight="400" fill="#52606d" text-anchor="start">Telegram: bot API and Mini App host</text>
+<text x="60" y="832" font-size="13.5" font-weight="400" fill="#52606d" text-anchor="start">Hugging Face: model weights,</text>
+<text x="60" y="852" font-size="13.5" font-weight="400" fill="#52606d" text-anchor="start">downloaded once at runtime</text>
+<text x="60" y="872" font-size="13.5" font-weight="400" fill="#52606d" text-anchor="start">Leyu datasets: accuracy tests only</text>
+<rect x="40" y="950" width="300" height="132" rx="16" fill="#fff" stroke="#cbd5e1" stroke-width="1.6" />
+<text x="60" y="978" font-size="16" font-weight="700" fill="#1f2937" text-anchor="start">Where each part runs</text>
+<rect x="60" y="990" width="63" height="24" rx="12" fill="#111827" />
+<text x="71" y="1007" font-size="12" font-weight="700" fill="#fff" text-anchor="start">Vercel</text>
+<text x="132" y="1008" font-size="13" font-weight="400" fill="#52606d" text-anchor="start">website only</text>
+<rect x="60" y="1018" width="105" height="24" rx="12" fill="#0f766e" />
+<text x="71" y="1035" font-size="12" font-weight="700" fill="#fff" text-anchor="start">Demo machine</text>
+<text x="184" y="1036" font-size="13" font-weight="400" fill="#52606d" text-anchor="start">bot, Mini App, model, DB</text>
+<rect x="60" y="1046" width="126" height="24" rx="12" fill="#c2255c" />
+<text x="71" y="1063" font-size="12" font-weight="700" fill="#fff" text-anchor="start">Streamlit Cloud</text>
+<text x="190" y="1064" font-size="13" font-weight="400" fill="#52606d" text-anchor="start">dashboard, own demo DB</text>
+<text x="820.0" y="1126" font-size="14" font-weight="400" fill="#52606d" text-anchor="middle">Repository: github.com/SAMI477716/Gebeya_Voice   ·   Website: gebeya-voice.vercel.app   ·   Dashboard: gebeyavoice-dashboard.streamlit.app</text>
+</svg>

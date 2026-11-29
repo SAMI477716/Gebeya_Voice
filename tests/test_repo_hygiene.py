@@ -70,3 +70,12 @@ def test_app_overview_is_linked_and_states_the_start_point():
     assert "@GebeyaVoiceBot" in overview and "not the Vercel link" in overview
     assert "hosts **no bot logic, no Mini App and no data**" in overview
     assert "## The operator dashboard (Streamlit)" in overview and "DASHBOARD_PASSWORD" in overview
+
+
+def test_architecture_diagram_is_shipped_and_linked():
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    overview = (ROOT / "docs" / "APP_OVERVIEW.md").read_text(encoding="utf-8")
+    assert "docs/architecture.png" in readme and "architecture.png" in overview
+    png = (ROOT / "docs" / "architecture.png").read_bytes()
+    assert png[:8] == b"\x89PNG\r\n\x1a\n" and len(png) < 1_500_000
+    assert (ROOT / "docs" / "architecture.svg").read_text(encoding="utf-8").lstrip().startswith("<svg")

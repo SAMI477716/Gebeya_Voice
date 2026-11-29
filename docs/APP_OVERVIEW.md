@@ -95,6 +95,8 @@ dashboard all go through it. Nothing is saved or published without that explicit
 
 ## Components and where each runs
 
+![Architecture diagram](architecture.png)
+
 ```
                   Telegram app (phone or desktop)
                  /                               \
