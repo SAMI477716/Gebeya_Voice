@@ -37,7 +37,7 @@ separately. The Mini App is launched from the bot (it is served by the bot's own
 8. [Limitations](#limitations)
 11. [Deployment status](#deployment-status) 
 12. [Repository layout](#repository-layout) and [documentation](#documentation)
-13. [Roadmap](#roadmap), [contributing](#contributing), [licences](#data-models-and-licences)
+13. [Roadmap](#roadmap), [contributing](#contributing), [licences](#data-models-and-licences), [developers](#developers)
 
 ## Quick start: try the live demo
 
@@ -275,3 +275,12 @@ the pilot crops and markets, and the review and confirmation rules.
 ## Licence
 
 Code: Apache License 2.0 (see [`LICENSE`](LICENSE)). Leyu data keeps its own licence and requires attribution to Leyu.
+
+## Developers
+
+| Name | Email |
+|---|---|
+| Samuel Zewude | [samiye.123samiye@gmail.com](mailto:samiye.123samiye@gmail.com) |
+| Kidus Shawel Girma | [kidusanshawel@gmail.com](mailto:kidusanshawel@gmail.com) |
+| Fiyori Alemseged | [Fiyorialemseged77@gmail.com](mailto:Fiyorialemseged77@gmail.com) |
+| Lidya Seyoum | [lidyaseyoum07@gmail.com](mailto:lidyaseyoum07@gmail.com) |
