@@ -1,0 +1,7 @@
+# Slim runtime for hosting the bot and Mini App (no dashboard, no tests, no speech model).
+aiogram>=3.13,<4
+python-dotenv>=1.0
+imageio-ffmpeg>=0.5
+soundfile>=0.12
+numpy>=1.26
+huggingface_hub>=0.26

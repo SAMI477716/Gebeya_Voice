@@ -120,11 +120,12 @@ def load_settings(env_file: Path | None = None) -> Settings:
     if log_level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
         raise ConfigError(f"LOG_LEVEL is not a valid level: {log_level!r}")
 
-    port = _parse_int("MINIAPP_PORT", os.getenv("MINIAPP_PORT"), DEFAULT_MINIAPP_PORT, minimum=1)
+    hosted_port = _clean(os.getenv("PORT"))  # set by hosts such as Render
+    port = _parse_int("MINIAPP_PORT", os.getenv("MINIAPP_PORT") or hosted_port, DEFAULT_MINIAPP_PORT, minimum=1)
     if port > 65535:
         raise ConfigError(f"MINIAPP_PORT must be <= 65535, got {port}")
 
-    public_url = _clean(os.getenv("MINIAPP_PUBLIC_URL"))
+    public_url = _clean(os.getenv("MINIAPP_PUBLIC_URL")) or _clean(os.getenv("RENDER_EXTERNAL_URL"))
     if public_url and not public_url.startswith("https://"):
         raise ConfigError("MINIAPP_PUBLIC_URL must start with https:// (Telegram requires HTTPS)")
 
@@ -142,7 +143,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         asr_dtype=asr_dtype,
         database_path=db_path,
         miniapp_public_url=public_url,
-        miniapp_host=_clean(os.getenv("MINIAPP_HOST")) or DEFAULT_MINIAPP_HOST,
+        miniapp_host=_clean(os.getenv("MINIAPP_HOST")) or ("0.0.0.0" if hosted_port else DEFAULT_MINIAPP_HOST),
         miniapp_port=port,
         demo_allowed_telegram_ids=_parse_id_list(
             "DEMO_ALLOWED_TELEGRAM_IDS", os.getenv("DEMO_ALLOWED_TELEGRAM_IDS")
