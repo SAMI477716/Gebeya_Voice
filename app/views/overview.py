@@ -61,7 +61,8 @@ def render(conn: sqlite3.Connection, settings) -> None:
         st.info("No listings yet.")
         return
     items = [store.get_listing(conn, r["id"]) for r in rows]
-    st.dataframe(pd.DataFrame([{
+    # A small static table: the front page then never depends on the browser lazy-loading the grid component.
+    st.table(pd.DataFrame([{
         "ID": i.id,
         "Crop": f"{i.crop_name_am} · {i.crop_name_en}",
         "Quantity": f"{i.quantity:g} {i.unit}",
@@ -70,4 +71,4 @@ def render(conn: sqlite3.Connection, settings) -> None:
         "Status": i.status,
         "Confirmed at": (i.confirmed_at or "")[:16].replace("T", " "),
         "Demo data": "DEMO" if i.is_demo else "",
-    } for i in items]), hide_index=True, width="stretch")
+    } for i in items]).set_index("ID"))

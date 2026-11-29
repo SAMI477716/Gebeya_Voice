@@ -239,7 +239,7 @@ def test_overview_shows_confirmation_rate_and_latest_listings(db_path):
     labels = {m.label: m.value for m in at.metric}
     assert labels["Confirmation rate"] == "n/a"
     assert "Latest confirmed listings" in text_of(at)
-    assert len(at.dataframe) == 1
+    assert len(at.table) == 1 and len(at.dataframe) == 0
 
 
 def test_listings_search_narrows_the_table_and_reports_no_match(db_path):

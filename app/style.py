@@ -4,8 +4,13 @@ import html
 
 CSS = """
 <style>
-html, body, [class*="st-"], .stMarkdown, .stDataFrame {
-  font-family: "Noto Sans Ethiopic", "Nyala", "Abyssinica SIL", "Segoe UI", system-ui, sans-serif;
+.stApp, .stMarkdown, .stDataFrame, button, input, textarea, select, label, p, h1, h2, h3, h4,
+[data-testid="stMetric"], [data-testid="stSidebar"] {
+  font-family: "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Ethiopic", "Nirmala UI", "Abyssinica SIL", "Nyala", sans-serif;
+}
+/* Streamlit draws its small icons (sidebar arrow, password eye, ...) with an icon font; never override it. */
+[data-testid="stIconMaterial"], [data-testid="stIconMaterial"] * {
+  font-family: "Material Symbols Rounded", "Material Symbols Outlined", "Material Icons" !important;
 }
 #MainMenu, footer { visibility: hidden; }
 .block-container { padding-top: 1.4rem; max-width: 1200px; }

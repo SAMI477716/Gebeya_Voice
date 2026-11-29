@@ -200,6 +200,7 @@ app has **not** been run on a Windows computer yet. If you hit a Windows-only pr
 | `ModuleNotFoundError` | The virtual environment is not active. Run the activate line again, then `pip install -r requirements.txt` |
 | Bot starts but does not answer | Check the token in `.env`, that only one copy of the bot is running, and that you messaged the right bot |
 | Telegram error `Conflict: terminated by other getUpdates` | Another copy of the bot is running somewhere. Stop it |
+| Dashboard shows `TypeError: Failed to fetch dynamically imported module` or an icon name as text | The browser tab was opened before the dashboard (re)started, or the dashboard stopped (for example the PC slept) while the page was open. Stop it with Ctrl+C, run `streamlit run app/main.py` again, then reload the page with Ctrl+F5. If it persists, try another browser or turn off extensions for 127.0.0.1 |
 | Mini App says "couldn't connect" or "failed to load" | The tunnel stopped or its address changed. Restart the tunnel, update `MINIAPP_PUBLIC_URL`, restart the bot, send `/app` again |
 | Voice message fails | Run `python scripts/check_env.py`; confirm `requirements-asr.txt` was installed and `HF_TOKEN` is set; the first run downloads the model |
 | Out of memory while loading the model | It needs about 6.4 GB while loading and about 4 GB afterwards. Close other programs |
