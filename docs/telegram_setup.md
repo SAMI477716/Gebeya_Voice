@@ -4,9 +4,9 @@ The bot and the Mini App server run in one process (`python -m bot`), so they sh
 and one speech model. The bot uses long polling, so it needs no public address. The Mini App needs a
 public HTTPS address because Telegram only opens HTTPS pages.
 
-**Status:** everything below is covered by automated tests that replay Telegram updates and signed
-Mini App requests. It has not yet been run against the real Telegram service, because that needs your
-bot token. Follow these steps once and report anything that behaves differently.
+**Status:** covered by automated tests that replay Telegram updates and signed Mini App requests, and
+tried manually by the project owner in real Telegram (text and voice listings, the Mini App screens). There
+has been no wider user testing. Report anything that behaves differently.
 
 ## 1. Create the bot (once)
 

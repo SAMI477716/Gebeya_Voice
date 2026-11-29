@@ -1,13 +1,58 @@
 # Gebeya Voice (ገበያ ድምፅ)
 
-A voice-first, Amharic-first pilot for agricultural product listings. A seller speaks or types
-a listing, the app proposes structured fields, **a person reviews and confirms**, and only then
-is the record saved. Buyers can search confirmed listings and see price observations with
-their source and date.
+**A voice-first, Amharic-first assistant for agricultural product listings in Ethiopia.** A seller speaks or types
+a listing in a Telegram bot, the app proposes the details (crop, quantity, market, price), **a person reviews and
+confirms**, and only then is it saved. Buyers search confirmed listings and see recorded market prices with their
+source and date. Open source (Apache-2.0).
 
-> Status: **Stages 1-6 complete** (foundation, database, text MVP, speech recognition, Telegram bot,
-> Mini App screens and the Streamlit dashboard). Testing with real speakers and the demo come next.
-> To run the bot see [`docs/telegram_setup.md`](docs/telegram_setup.md).
+> Built for the Open Source for Africa Hackathon. Status: a working pilot with **demo data**. See
+> [Honest status and limits](#honest-status-and-limits) before relying on anything here.
+
+## Try it
+
+- **Telegram bot:** [@GebeyaVoiceBot](https://t.me/GebeyaVoiceBot). Send `/start`, tap **Sell**, and type or speak
+  `20 quintal maize in Adama 3800 birr`. The bot answers only while its server is running.
+- **Mini App screens:** send `/app` to the bot, or run `python -m scripts.dev_miniapp --fake-voice` to see them in a browser.
+- **Run it yourself:** see [Quick start](#quick-start-run-the-app) (several steps need no tokens).
+- **Launcher page:** [`site/`](site/) is a static page with a QR code that opens the bot. It is what you would publish
+  on Vercel (see [Deploying publicly](#deploying-publicly)).
+
+| Mini App: home | Review before saving | Recorded prices |
+|---|---|---|
+| ![Mini App home](docs/screenshots/miniapp-home.png) | ![Review screen](docs/screenshots/miniapp-review.png) | ![Prices screen](docs/screenshots/miniapp-prices.png) |
+
+| Mini App: find products | Dashboard: overview | Dashboard: speech evaluation |
+|---|---|---|
+| ![Find screen](docs/screenshots/miniapp-find.png) | ![Dashboard overview](docs/screenshots/dashboard-overview.png) | ![Speech evaluation](docs/screenshots/dashboard-speech.png) |
+
+Screenshots show demo data only.
+
+## What it does
+
+1. **Sell by voice or text.** Speech recognition and rule-based extraction propose the fields. Missing values stay
+   missing; unclear ones are flagged with choices.
+2. **Review and confirm.** The seller sees what was heard, corrects any field, and must explicitly confirm. Only then
+   does a listing exist.
+3. **Find products** by crop and market among confirmed, published listings.
+4. **Price information** from recorded observations, always with source, date, market and unit, labelled outdated when
+   old, never described as live, and kept separate from sellers' asking prices.
+5. **Operator dashboard** (Streamlit) to review counts, listings, prices and speech-recognition results.
+
+Not included (out of scope for this pilot): notifications, alerts, other languages, buyer-seller chat, payments.
+
+## Honest status and limits
+
+- **Speech accuracy is limited.** The default model ([BuzzASR/amharic](https://huggingface.co/BuzzASR/amharic)) scored about
+  **53% word error rate** (24% character error rate) on unseen, long, formal read speech from public datasets. Short market
+  sentences have **not** been measured yet. This is why every listing needs human confirmation. Details:
+  [`docs/asr_evaluation.md`](docs/asr_evaluation.md).
+- **Amharic wording is unreviewed.** All Amharic text, number words and unit spellings were written by an AI assistant and
+  have not been checked by a native speaker.
+- **Demo data.** The listings and prices are illustrative, labelled DEMO, and not official. No real market data is included.
+- **Tested manually only by the project owner in Telegram.** Automated tests (over 330) cover the logic, the web API, the
+  bot flows (with a simulated Telegram) and the dashboard. There has been no user study with sellers or buyers.
+- **Platforms.** Developed and tested on Linux. Reviewed for Windows but not fully run there (see Windows notes below).
+- **Hosting.** There is no production deployment. The demo runs from a single machine and can be offline.
 
 ## Principles
 
@@ -217,87 +262,10 @@ change whenever the tunnel is restarted, so they are for demos only. See [Deploy
 | `leyu/` | Access to the public Leyu datasets on Hugging Face (for evaluation) |
 | `tests/` | pytest tests |
 | `docs/` | Source-of-truth project documents |
-| `scripts/check_env.py` | Environment check |
+| `scripts/` | `check_env.py` (environment check), `text_cli.py` (terminal demo), `dev_miniapp.py` (browser preview) |
+| `site/`, `vercel.json` | Static launcher page for the bot (QR code, screenshots) |
 
-## Getting the code on your computer
-
-The public copy is on GitHub: `git clone https://github.com/SAMI477716/Gebeya_Voice.git` (see
-[Quick start](#quick-start-run-the-app)). The development copy is a private repository on Cursor's Origin:
-https://cursor.com/codebase/biniyamfisseha/gebeya-voice (visibility can be changed in settings on that page).
-Only needed if you have access to it: clone it with the Origin CLI ([docs](https://cursor.com/docs/origin/cli)),
-using the command that matches your system.
-
-**Windows (PowerShell, not WSL).** The `sh` installer does not work in PowerShell; use this one:
-
-```powershell
-irm https://downloads.cursor.com/origin/install.ps1 | iex
-# close the terminal and open a new one, then:
-origin --version
-origin auth login        # opens a browser; sign in with your Cursor account
-cd "C:\path\to\where\you\keep\projects"
-origin repo clone biniyamfisseha/gebeya-voice
-```
-
-**macOS, Linux, or Windows with WSL:**
-
-```bash
-curl -fsSL https://downloads.cursor.com/origin/install.sh | sh
-origin auth login        # also sets up git credentials
-origin repo clone biniyamfisseha/gebeya-voice
-```
-
-If `origin` is not found after installing on macOS/Linux/WSL, put `~/.local/bin` on your PATH:
-
-```bash
-echo 'export PATH="$HOME/.local/bin:$PATH"' >> ~/.bashrc    # zsh: use ~/.zshrc
-source ~/.bashrc
-```
-
-Then open the new `gebeya-voice` folder in Cursor (File, Open Folder) and use its terminal (Ctrl+`).
-
-## Setup
-
-Requires Python 3.11 to 3.13 and a terminal opened in the project folder.
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate            # Windows: .venv\Scripts\activate
-pip install -r requirements.txt
-# Speech-recognition stack (large download, CPU build of PyTorch):
-pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.org/whl/cpu
-
-cp .env.example .env                 # then edit .env; never commit it
-python scripts/check_env.py          # verifies Python, packages, ffmpeg and config
-python -m pytest                     # runs the tests
-
-python -m db.seed --demo             # create data/gebeya.db with crops, markets and labelled demo data
-python -m scripts.text_cli --demo    # try the text workflow in the terminal (no Telegram needed)
-```
-
-**Windows PowerShell equivalents** for the first lines above:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1           # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-copy .env.example .env
-```
-
-Put your Telegram bot token (from @BotFather) in `.env` as `TELEGRAM_BOT_TOKEN` and a Hugging Face token as
-`HF_TOKEN`. `.env` is git-ignored: never commit it, and never paste tokens into chat, issues or code. If a token
-is ever exposed, revoke it (`/revoke` in @BotFather; Settings, Access Tokens on huggingface.co).
-
-### Running the Telegram bot and Mini App
-
-```bash
-python -m db.seed --demo     # first time only
-python -m bot                # bot (long polling) and the Mini App server on 127.0.0.1:8742
-```
-
-For the Mini App button to work, start a tunnel (`cloudflared tunnel --url http://127.0.0.1:8742`), set
-`MINIAPP_PUBLIC_URL` in `.env` to the printed `https://...` address and restart the bot. Telegram buttons remember the
-address they were created with, so after the address changes send `/app` again and tap the new button (the menu
-button may need the chat to be reopened). Restrict who can submit with `DEMO_ALLOWED_TELEGRAM_IDS`. The first voice
-message is slow while the speech model loads. Full steps: [`docs/telegram_setup.md`](docs/telegram_setup.md).
+## More detail
 
 ### Trying the text workflow
 
@@ -317,7 +285,7 @@ review the proposed fields, correct them, confirm, then search for the listing a
 | `services/prices.py` | Price lookup with source, date and stale labelling; reviewed price entry for enumerators |
 | `services/display.py` | Bilingual wording shared by every frontend |
 
-### Dashboard (Stage 6)
+### Dashboard
 
 ```bash
 streamlit run app/main.py            # opens on http://127.0.0.1:8743 (this computer only)
@@ -330,7 +298,7 @@ record a new price, then confirm or reject it: nothing is shown to buyers until 
 It reads the same database as the bot (`DATABASE_PATH`). Set `DASHBOARD_PASSWORD` in `.env` to
 require a password. It does not show Telegram IDs or transcripts.
 
-### Speech recognition (Stage 4)
+### Speech recognition
 
 `services/voice.py` turns a voice note into a draft: ffmpeg decode, chunk (`audio/preprocess.py`),
 transcribe (`asr/transcribe.py`), then the same draft, review and confirm path as typed text.
@@ -369,20 +337,41 @@ Prices and free-tier terms change, so check each provider's current terms. Host 
 send private user audio to a third-party speech service. Before going public also: turn on the submission allowlist,
 back up the SQLite file on a schedule, and use fresh tokens. A Dockerfile and a deployment guide are not written yet.
 
+**Vercel.** Vercel can host only the static launcher page in [`site/`](site/), not the bot. `vercel.json` already points
+the output at `site/`. When importing the repository, set **Root Directory** to `site` and leave the framework preset on
+"Other" with no build command. The page links to the Telegram bot, which keeps running on its own server.
+
 ## Roadmap
 
-1. Foundation (done) 2. Database (done) 3. Text MVP (done) 4. Speech recognition (done) 5. Telegram bot + Mini App API (done)
-6. Mini App screens + Streamlit dashboard (done) 7. Testing and evaluation 8. Demo
+Done: foundation, database, text MVP, speech recognition, Telegram bot, Mini App screens, Streamlit dashboard.
+Next: evaluate speech recognition on short market sentences recorded by native speakers, have a fluent speaker review all
+Amharic wording, write a Dockerfile and deploy to an always-on server. Ideas for newcomers are in
+[`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## Data and models (licence table, to be completed as resources are used)
+## Contributing
 
-| Resource | Source | Licence | Use |
-|---|---|---|---|
-| Leyu Amharic datasets | huggingface.co/leyu-amharic | CC BY 4.0 | ASR evaluation only; credit to Leyu |
-| chappM/whisper-amharic-small-v2 | Hugging Face | OpenRAIL | Evaluated; too inaccurate (about 86% WER) |
-| BuzzASR/amharic | Hugging Face | MIT | Evaluated; recommended voice model (about 53% WER) |
+Contributions are welcome, especially from Amharic speakers. See [`CONTRIBUTING.md`](CONTRIBUTING.md) for setup, the
+rules every change must respect (confirmation first, nothing invented, secrets never committed) and a list of good first
+issues. Never commit `.env`, tokens, audio recordings or model files.
 
-Datasets and model weights are downloaded at runtime and are never committed.
+## Data, models and licences
+
+| Resource | Licence | Use here |
+|---|---|---|
+| This project's code | Apache-2.0 (`LICENSE`) | |
+| Leyu Amharic datasets (huggingface.co/leyu-amharic) | CC BY 4.0, credit to Leyu | Evaluation only; nothing is trained on them and no audio is stored |
+| BuzzASR/amharic | MIT (fine-tuned from OpenAI Whisper large-v3) | Default speech model; "open weights", training data not reviewed |
+| chappM/whisper-amharic-small-v2 | OpenRAIL (use restrictions) | Evaluated and rejected (about 86% WER) |
+| Aiogram | MIT | Telegram bot |
+| aiohttp | Apache-2.0 and MIT | Mini App server |
+| Streamlit | Apache-2.0 | Dashboard |
+| PyTorch, Transformers, Datasets, Accelerate, Hugging Face Hub | BSD-style / Apache-2.0 | Run the speech model |
+| NumPy, pandas, soundfile, python-dotenv, jiwer, pytest | BSD / Apache-2.0 / MIT | Data, audio, config, metrics, tests |
+| imageio-ffmpeg (bundles FFmpeg) | BSD-2-Clause wrapper; FFmpeg has its own LGPL/GPL terms | Audio conversion |
+| SQLite | Public domain | Database |
+
+Datasets and model weights are downloaded at runtime and are never committed. Licences were read from package metadata
+and model cards; check upstream terms before commercial use.
 
 ## AI tools disclosure
 

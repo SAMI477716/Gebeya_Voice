@@ -1,8 +1,8 @@
-# Amharic speech recognition: evaluation (Stage 4)
+# Amharic speech recognition: evaluation
 
 All numbers below were measured on a cloud CPU VM (4 cores, no GPU), not on the project
-owner's laptop. They are a first benchmark, not a final claim. Stage 7 repeats this on the
-target laptop and adds market-style recordings.
+owner's laptop. They are a first benchmark, not a final claim. The next step is to repeat
+this on the target laptop and add market-style recordings from native speakers.
 
 ## What was tested
 
