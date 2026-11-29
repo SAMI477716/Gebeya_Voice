@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st  # noqa: E402
 
 from app.auth import password_ok  # noqa: E402
-from app.style import CSS, hero, user_chip  # noqa: E402
+from app.style import CSS, hero  # noqa: E402
 from app.views import asr_eval, listings, overview, prices  # noqa: E402
 from config import load_settings  # noqa: E402
 from db import seed, store  # noqa: E402
@@ -65,7 +65,6 @@ def main() -> None:
 
     st.sidebar.title("ገበያ ድምፅ")
     st.sidebar.caption("Gebeya Voice · pilot dashboard")
-    st.sidebar.markdown(user_chip(settings.dashboard_username), unsafe_allow_html=True)
     page = st.sidebar.radio("Page", list(PAGES), label_visibility="collapsed")
     st.sidebar.divider()
     if st.sidebar.button("Refresh data · አድስ", width="stretch"):

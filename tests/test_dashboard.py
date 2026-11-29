@@ -330,23 +330,3 @@ def test_overview_cards_use_the_short_labels(db_path):
     labels = {m.label for m in run().metric}
     assert {"Waiting for review", "Confirmed", "Cancelled", "Confirmation rate"} <= labels
     assert "Waiting for the seller to review" not in labels
-
-
-def test_sidebar_shows_the_signed_in_username(db_path, monkeypatch):
-    seeded(db_path)
-    monkeypatch.delenv("DASHBOARD_USERNAME", raising=False)
-    at = run()
-    assert any("Dashboard operator" in m.value and "Signed in as" in m.value for m in at.sidebar.markdown)
-    monkeypatch.setenv("DASHBOARD_USERNAME", "Sami <b>x</b>")
-    at = run()
-    chip = next(m.value for m in at.sidebar.markdown if "Signed in as" in m.value)
-    assert "Sami &lt;b&gt;x&lt;/b&gt;" in chip and "<b>x</b>" not in chip
-    assert ">S<" in chip
-
-
-def test_username_is_a_plain_label_not_a_secret(monkeypatch):
-    from config import load_settings
-
-    monkeypatch.setenv("DASHBOARD_USERNAME", "Sami")
-    s = load_settings()
-    assert s.dashboard_username == "Sami" and "Sami" not in s.secrets()

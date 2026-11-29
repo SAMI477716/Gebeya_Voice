@@ -162,10 +162,6 @@ whether or not it is running. It is not the start point and it is not the Vercel
 **Refresh data** button, a **Sign out** button when a password is set, and a confirmation rate on the Overview
 (confirmed drafts divided by drafts the seller decided, so abandoned drafts do not count against it).
 
-**Who is signed in:** the sidebar shows the signed-in name. Sign-in is by password only, so the name is a label you
-choose with `DASHBOARD_USERNAME` in `.env` (or in the Streamlit Secrets); it is not a login credential and the default is
-"Dashboard operator". Changes made on the dashboard are still recorded under the single built-in operator account.
-
 **What it does not show:** Telegram IDs and voice transcripts.
 
 **How it works.** It is a separate Streamlit process (`app/`) that reads the same SQLite database as the bot and uses
