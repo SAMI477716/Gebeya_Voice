@@ -110,8 +110,6 @@ If it says "failed to load" or "couldn't connect", the demo server is offline or
 moment, send `/app` to the bot again and tap the **new** button (old buttons keep the old address). Crop photos are
 AI-generated illustrations, not photos of real stock.
 
-> **Hosting the bot and Mini App permanently:** see [docs/DEPLOY_RENDER.md](docs/DEPLOY_RENDER.md) (`render.yaml` and a `Dockerfile` are included).
-
 ## Architecture
 
 ![Gebeya Voice architecture: three frontends and a static website on top, shared services with a confirmation gate, a speech and extraction pipeline, and one SQLite database](docs/architecture.png)
