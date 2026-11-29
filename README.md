@@ -187,39 +187,6 @@ Python program. A static website and an operator dashboard are deployed separate
 - **Hosting.** There is no production deployment. The bot and Mini App run from a single demo machine and can be offline;
   the hosted dashboard has its own demo database and is not connected to the bot's data.
 
-## Run it locally
-
-You need **Python 3.11 to 3.13** and **git**. Check with `python --version` (on macOS and Linux, `python3 --version`).
-Several steps need no tokens at all.
-
-### Get the code
-
-```bash
-git clone https://github.com/SAMI477716/Gebeya_Voice.git
-cd Gebeya_Voice
-```
-
-### Install
-
-macOS / Linux / WSL:
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.org/whl/cpu   # speech model; large download
-cp .env.example .env
-```
-
-Windows PowerShell:
-
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1           # if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
-pip install -r requirements.txt
-pip install -r requirements-asr.txt --extra-index-url https://download.pytorch.org/whl/cpu
-copy .env.example .env
-```
 
 ### Configuration
 
@@ -239,18 +206,7 @@ Copy `.env.example` to `.env` and fill in only what you need. **Never commit `.e
 | `PRICE_STALE_AFTER_DAYS` | Optional | Age after which a price is shown as outdated (default 14) |
 | `LOG_LEVEL` | Optional | `INFO` by default |
 
-### Try it without any tokens
 
-These need no Telegram bot and no internet account. Run them first to confirm the install works.
-
-```bash
-python scripts/check_env.py          # reports what is installed and configured; ends with "RESULT: ready"
-python -m db.seed --demo             # creates the database with crops, markets and labelled DEMO data
-python -m scripts.text_cli --demo    # type a listing in the terminal, review it, confirm it, search for it
-python -m scripts.dashboard          # dashboard at http://127.0.0.1:8743 (stop with Ctrl+C)
-python -m scripts.dev_miniapp --fake-voice   # Mini App screens in a browser at http://127.0.0.1:8750
-python -m pytest                     # run the tests
-```
 
 `--fake-voice` replaces speech recognition with a fixed sentence so the voice screens can be tried without
 loading the model. Leave it out to use the real model. The browser preview uses a throwaway database and a
