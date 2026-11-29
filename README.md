@@ -35,9 +35,7 @@ separately. The Mini App is launched from the bot (it is served by the bot's own
 6. [Architecture](#architecture)
 7. [Technology](#technology)
 8. [Limitations](#limitations)
-9. [Run it locally](#run-it-locally)
-10. [Developer notes](#developer-notes)
-11. [Deployment status](#deployment-status) and [hosting options](#hosting-options)
+11. [Deployment status](#deployment-status) 
 12. [Repository layout](#repository-layout) and [documentation](#documentation)
 13. [Roadmap](#roadmap), [contributing](#contributing), [licences](#data-models-and-licences)
 
