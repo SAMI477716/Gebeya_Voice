@@ -7,6 +7,7 @@ It listens on this computer only (see .streamlit/config.toml).
 from __future__ import annotations
 
 import sys
+import time
 from pathlib import Path
 
 # `streamlit run app/main.py` puts app/ on sys.path, not the project root.
@@ -15,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import streamlit as st  # noqa: E402
 
 from app.auth import password_ok  # noqa: E402
-from app.style import CSS  # noqa: E402
+from app.style import CSS, hero  # noqa: E402
 from app.views import asr_eval, listings, overview, prices  # noqa: E402
 from config import load_settings  # noqa: E402
 from db import store  # noqa: E402
@@ -36,14 +37,18 @@ def _gate(settings) -> bool:
         return True
     if st.session_state.get("authed"):
         return True
-    st.title("ገበያ ድምፅ · Gebeya Voice")
-    entered = st.text_input("Dashboard password", type="password")
-    if entered:
-        if password_ok(entered, settings.dashboard_password):
-            st.session_state["authed"] = True
-            st.rerun()
-        else:
-            st.error("Wrong password.")
+    _, middle, _ = st.columns([1, 2, 1])
+    with middle:
+        st.markdown(hero("ገበያ ድምፅ · Gebeya Voice", "Operator dashboard · sign in to continue", "Pilot"),
+                    unsafe_allow_html=True)
+        entered = st.text_input("Dashboard password", type="password", placeholder="Enter the password and press Enter")
+        if entered:
+            if password_ok(entered, settings.dashboard_password):
+                st.session_state["authed"] = True
+                st.rerun()
+            else:
+                time.sleep(1)
+                st.error("Wrong password.")
     return False
 
 
@@ -58,7 +63,13 @@ def main() -> None:
     st.sidebar.caption("Gebeya Voice · pilot dashboard")
     page = st.sidebar.radio("Page", list(PAGES), label_visibility="collapsed")
     st.sidebar.divider()
+    if st.sidebar.button("Refresh data · አድስ", width="stretch"):
+        st.rerun()
+    if settings.dashboard_password and st.sidebar.button("Sign out · ውጣ", width="stretch"):
+        st.session_state.clear()
+        st.rerun()
     st.sidebar.caption(f"Database: `{settings.database_path.name}`")
+    st.sidebar.caption("Demo data is labelled DEMO. Nothing here is a live market figure.")
 
     with store.open_db(settings.database_path) as conn:
         if page != SPEECH_PAGE and not store.list_crops(conn):

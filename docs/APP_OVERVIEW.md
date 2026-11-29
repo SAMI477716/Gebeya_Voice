@@ -158,6 +158,10 @@ whether or not it is running. It is not the start point and it is not the Vercel
 | Market prices (ዋጋዎች) | Recorded price observations with source, date, market and unit. An operator can record a new one, then confirm or reject it; buyers see nothing until it is confirmed |
 | Speech evaluation (ግምገማ) | Word and character error rates from `eval/run_asr_eval`, with the caveat about the test data |
 
+**Useful controls:** a search box and filters on the Listings page, CSV download for listings and prices, a
+**Refresh data** button, a **Sign out** button when a password is set, and a confirmation rate on the Overview
+(confirmed drafts divided by drafts the seller decided, so abandoned drafts do not count against it).
+
 **What it does not show:** Telegram IDs and voice transcripts.
 
 **How it works.** It is a separate Streamlit process (`app/`) that reads the same SQLite database as the bot and uses

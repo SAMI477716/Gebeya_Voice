@@ -6,6 +6,7 @@ import pandas as pd
 import streamlit as st
 
 from app import data
+from app.style import hero
 
 
 def _pct(x):
@@ -13,7 +14,8 @@ def _pct(x):
 
 
 def render(conn, settings) -> None:
-    st.header("የንግግር ማወቂያ ግምገማ · Speech recognition evaluation")
+    st.markdown(hero("የንግግር ማወቂያ ግምገማ · Speech recognition evaluation", "How well the speech model understands Amharic"),
+                unsafe_allow_html=True)
     st.markdown(
         '<div class="gv-warn">These numbers use <b>long, formal read speech</b> from the public Leyu '
         "datasets, not short market sentences. Treat them as a model comparison, not as the accuracy "
@@ -42,6 +44,12 @@ def render(conn, settings) -> None:
             "Peak memory (MB)": s["peak_rss_mb"],
             "Run at": d.get("created_utc"),
         })
+    best = min(files, key=lambda f: f.data["summary"]["overall"]["folded"]["wer"])
+    b = best.data["summary"]["overall"]["folded"]
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Best word error rate (WER)", _pct(b["wer"]), help=f"Lowest WER among the results: {best.name}")
+    m2.metric("Its character error rate (CER)", _pct(b["cer"]))
+    m3.metric("Result files", len(files))
     st.dataframe(pd.DataFrame(rows), hide_index=True, width="stretch")
     st.caption("Real-time factor 0.2 means 10 s of audio took about 2 s. WER/CER compare words/characters "
                "against the reference after folding look-alike Amharic letters.")

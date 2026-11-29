@@ -27,7 +27,7 @@ SPEECH = "Speech evaluation · ግምገማ"
 def db_path(tmp_path, monkeypatch):
     path = tmp_path / "t.db"
     monkeypatch.setenv("DATABASE_PATH", str(path))
-    monkeypatch.delenv("DASHBOARD_PASSWORD", raising=False)
+    monkeypatch.setenv("DASHBOARD_PASSWORD", "")  # an empty value beats any password in a local .env file
     monkeypatch.chdir(__import__("pathlib").Path(__file__).resolve().parents[1])
     return path
 
@@ -230,3 +230,51 @@ def test_dashboard_password_is_secret(monkeypatch):
     assert "hunter2-xyz" in s.secrets()
     assert "hunter2-xyz" not in repr(s)
     assert "hunter2-xyz" not in str(s.describe())
+
+
+def test_overview_shows_confirmation_rate_and_latest_listings(db_path):
+    seeded(db_path)
+    at = run()
+    assert not at.exception
+    labels = {m.label: m.value for m in at.metric}
+    assert labels["Confirmation rate"] == "n/a"
+    assert "Latest confirmed listings" in text_of(at)
+    assert len(at.dataframe) == 1
+
+
+def test_listings_search_narrows_the_table_and_reports_no_match(db_path):
+    seeded(db_path)
+    at = run(LISTINGS)
+    total = len(at.dataframe[0].value)
+    at.text_input[0].set_value("adama").run()
+    assert not at.exception
+    assert 0 < len(at.dataframe[0].value) < total
+    assert all("Adama" in m for m in at.dataframe[0].value["Market"])
+    at.text_input[0].set_value("no-such-thing").run()
+    assert len(at.dataframe) == 0 and "No listings match" in text_of(at)
+
+
+def test_prices_page_summarises_counts(db_path):
+    seeded(db_path)
+    at = run(PRICES)
+    assert not at.exception
+    labels = {m.label: m.value for m in at.metric}
+    assert int(labels["Confirmed observations"]) == len(at.dataframe[0].value)
+    assert int(labels["Waiting for confirmation"]) == 0
+
+
+def test_sign_out_returns_to_the_password_screen(db_path, monkeypatch):
+    seeded(db_path)
+    monkeypatch.setenv("DASHBOARD_PASSWORD", "open-sesame")
+    at = AppTest.from_file(MAIN, default_timeout=30).run()
+    at.text_input[0].set_value("open-sesame").run()
+    assert len(at.metric) > 0
+    next(b for b in at.sidebar.button if b.label.startswith("Sign out")).click().run()
+    assert len(at.metric) == 0 and len(at.text_input) == 1
+
+
+def test_chart_labels_are_friendly():
+    from app.style import CHANNEL_NAMES, pretty
+
+    assert pretty({"miniapp": 2, "telegram": 1, "odd_key": 3}, CHANNEL_NAMES) == {
+        "Mini App": 2, "Telegram bot": 1, "Odd Key": 3}

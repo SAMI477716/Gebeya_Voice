@@ -7,6 +7,7 @@ import sqlite3
 import pandas as pd
 import streamlit as st
 
+from app.style import hero
 from db import store
 
 ALL = "All"
@@ -30,7 +31,7 @@ def _rows(conn, crop_key, market_key, status):
 
 
 def render(conn: sqlite3.Connection, settings) -> None:
-    st.header("ዝርዝሮች · Listings")
+    st.markdown(hero("ዝርዝሮች · Listings", "Confirmed seller listings, newest first"), unsafe_allow_html=True)
     st.markdown(
         '<div class="gv-note">The price column is the <b>seller\'s asking price</b>. '
         "It is not a market price.</div>",
@@ -45,21 +46,32 @@ def render(conn: sqlite3.Connection, settings) -> None:
     status = c3.selectbox("Status", [ALL, "published", "withdrawn"])
 
     items = _rows(conn, crop, market, status)
+    search = st.text_input("Search", placeholder="Search by ID, crop, market or source (for example: Adama)").strip().lower()
+    if search:
+        items = [i for i in items if search in " ".join(str(v) for v in (
+            i.id, i.crop_name_am, i.crop_name_en, i.market_name_am, i.market_name_en, i.source_type, i.status)).lower()]
     if not items:
         st.info("No listings match. Listings appear after a seller confirms a draft.")
         return
-    st.dataframe(
+    published = sum(1 for i in items if i.status == "published")
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Listings shown", len(items))
+    m2.metric("Published (shown)", published)
+    m3.metric("Withdrawn (shown)", len(items) - published)
+    frame = (
         pd.DataFrame([{
             "ID": i.id,
             "Crop": f"{i.crop_name_am} · {i.crop_name_en}",
             "Quantity": f"{i.quantity:g} {i.unit}",
             "Market": f"{i.market_name_am} · {i.market_name_en}",
-            "Seller asking price (ETB)": i.asking_price if i.asking_price is not None else "not given",
+            "Seller asking price (ETB)": f"{i.asking_price:g}" if i.asking_price is not None else "not given",
             "Status": i.status,
             "Source": i.source_type,
-            "Confirmed at": i.confirmed_at,
+            "Confirmed at": (i.confirmed_at or "")[:16].replace("T", " "),
             "Demo data": "DEMO" if i.is_demo else "",
-        } for i in items]),
-        hide_index=True, width="stretch",
+        } for i in items])
     )
+    st.dataframe(frame, hide_index=True, width="stretch")
+    st.download_button("Download as CSV · አውርድ", frame.to_csv(index=False).encode("utf-8-sig"),
+                       file_name="gebeya_listings.csv", mime="text/csv")
     st.caption(f"{len(items)} listing(s) shown (most recent first, up to 500).")

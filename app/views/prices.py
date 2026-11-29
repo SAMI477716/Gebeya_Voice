@@ -9,6 +9,7 @@ import pandas as pd
 import streamlit as st
 
 from app import data
+from app.style import hero
 from db import store
 from services import prices
 from db.store import StoreError
@@ -85,7 +86,8 @@ def _review_queue(conn, operator_id):
 
 
 def render(conn: sqlite3.Connection, settings) -> None:
-    st.header("የገበያ ዋጋዎች · Market prices")
+    st.markdown(hero("የገበያ ዋጋዎች · Market prices", "Recorded observations with source and date"),
+                unsafe_allow_html=True)
     st.markdown(
         '<div class="gv-note">These are <b>recorded observations</b> with a source and a date. '
         "They are never presented as live prices, and they are separate from sellers' asking prices.</div>",
@@ -94,9 +96,25 @@ def render(conn: sqlite3.Connection, settings) -> None:
     operator = data.operator_user(conn)
 
     confirmed = store.list_price_observations(conn, status="confirmed", limit=300)
+    pending_count = len(store.list_price_observations(conn, status="pending_review", limit=500))
+    table = _table(confirmed, settings.price_stale_after_days) if confirmed else None
+    outdated = int((table["Freshness"] == "Outdated").sum()) if table is not None else 0
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Confirmed observations", len(confirmed))
+    m2.metric("Outdated", outdated, help=f"{settings.price_stale_after_days} days old or more.")
+    m3.metric("Waiting for confirmation", pending_count)
+
     st.subheader("Confirmed observations")
     if confirmed:
-        st.dataframe(_table(confirmed, settings.price_stale_after_days), hide_index=True, width="stretch")
+        styled = table.style.map(
+            lambda v: "background-color:#fde2d3;color:#8a3b12;font-weight:700" if v == "Outdated"
+            else ("background-color:#d8f3dc;color:#1b4332;font-weight:700" if v == "Recent" else ""),
+            subset=["Freshness"])
+        st.dataframe(styled, hide_index=True, width="stretch",
+                     column_config={"Price (ETB)": st.column_config.NumberColumn(format="%g"),
+                                    "Source": st.column_config.TextColumn(width="large")})
+        st.download_button("Download as CSV · አውርድ", table.to_csv(index=False).encode("utf-8-sig"),
+                           file_name="gebeya_prices.csv", mime="text/csv")
         st.caption(f"Observations {settings.price_stale_after_days} days old or more are labelled Outdated.")
     else:
         st.info("No confirmed observations yet. Price information is unavailable until one is recorded.")
