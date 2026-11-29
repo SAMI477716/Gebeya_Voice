@@ -39,10 +39,11 @@ There are two ways to use the app. Both use the same rules and the same database
 
    The Mini App has five screens: Sell, Review and confirm, Find, Prices, My listings.
 
-The keyboard of four buttons is set as persistent, so Telegram keeps it available. Whether Telegram shows it
-expanded or collapsed, and the "Changes that you made may not be saved" warning some Telegram Desktop versions show
-when a Mini App is closed, are controlled by Telegram. The Mini App never asks Telegram for that confirmation and
-cannot detect when it is closed.
+The keyboard of four buttons is set as persistent, so Telegram keeps it available; whether it appears expanded or
+collapsed is Telegram's choice. When the user taps the close (X) button, the Mini App asks Telegram to show its own
+"Changes that you made may not be saved. Cancel / Close anyway" box, so a half-finished review is not lost by accident.
+Telegram draws that box, so its wording depends on the app version and language. A Mini App cannot detect that it was
+closed.
 
 ## What the Vercel site is, and why it exists
 

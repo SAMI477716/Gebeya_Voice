@@ -57,10 +57,10 @@ def test_launcher_page_links_to_the_bot_and_loads_only_local_assets():
     assert "<script" not in html
 
 
-def test_mini_app_never_enables_closing_confirmation():
+def test_mini_app_asks_telegram_to_confirm_before_closing():
     js = (ROOT / "miniapp" / "static" / "js" / "main.js").read_text(encoding="utf-8")
-    assert "disableClosingConfirmation" in js
-    assert "enableClosingConfirmation" not in js
+    assert "enableClosingConfirmation" in js
+    assert "disableClosingConfirmation" not in js
 
 
 def test_app_overview_is_linked_and_states_the_start_point():
