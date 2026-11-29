@@ -205,6 +205,12 @@ were written by an AI assistant and have not been verified by a native speaker.
 | Telegram bot and Mini App | One demo machine | The bot connects out to Telegram. The Mini App is exposed over HTTPS through a free Cloudflare quick tunnel, whose address changes on restart, so "Error 1033" or "failed to load" means the demo machine slept or the tunnel restarted |
 
 
+> **The machine must stay on.** The Telegram bot and the Mini App only work while the demo machine is running and the
+> bot, the Mini App server and the Cloudflare tunnel are all started. If the machine is off, asleep or restarted, the bot
+> stops answering and the Mini App shows "failed to load" or Cloudflare "Error 1033". The tunnel address also changes
+> after a restart, so `MINIAPP_PUBLIC_URL` must be updated and the bot restarted. The website and the dashboard are
+> hosted separately and keep working. A fixed, always-on deployment (planned: Render) will remove this limitation; see
+> the [Roadmap](#roadmap).
 
 ## Repository layout
 
