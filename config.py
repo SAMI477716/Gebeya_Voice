@@ -111,7 +111,13 @@ def load_settings(env_file: Path | None = None) -> Settings:
     """Load settings from the environment, reading .env first if present."""
     load_dotenv(env_file or PROJECT_ROOT / ".env", override=False)
 
-    db_raw = _clean(os.getenv("DATABASE_PATH")) or DEFAULT_DATABASE_PATH
+    on_render = (_clean(os.getenv("RENDER")) or "").lower() == "true"
+
+    db_raw = _clean(os.getenv("DATABASE_PATH"))
+    if not db_raw:
+        # Render's disk is mounted at /var/data. Without DATABASE_PATH the file would sit on
+        # the ephemeral disk and disappear on every deploy.
+        db_raw = "/var/data/gebeya.db" if on_render else DEFAULT_DATABASE_PATH
     db_path = Path(db_raw)
     if not db_path.is_absolute():
         db_path = PROJECT_ROOT / db_path
@@ -120,11 +126,22 @@ def load_settings(env_file: Path | None = None) -> Settings:
     if log_level not in {"DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"}:
         raise ConfigError(f"LOG_LEVEL is not a valid level: {log_level!r}")
 
-    port = _parse_int("MINIAPP_PORT", os.getenv("MINIAPP_PORT"), DEFAULT_MINIAPP_PORT, minimum=1)
+    # Render sends traffic to $PORT (default 10000) on 0.0.0.0. A local .env that sets
+    # MINIAPP_PORT / MINIAPP_HOST keeps winning, so this machine is unchanged.
+    port_raw = os.getenv("MINIAPP_PORT")
+    port_name = "MINIAPP_PORT"
+    if port_raw is None or port_raw.strip() == "":
+        port_raw = os.getenv("PORT") if on_render else None
+        port_name = "PORT"
+    port = _parse_int(port_name, port_raw, 10000 if on_render else DEFAULT_MINIAPP_PORT, minimum=1)
     if port > 65535:
-        raise ConfigError(f"MINIAPP_PORT must be <= 65535, got {port}")
+        raise ConfigError(f"{port_name} must be <= 65535, got {port}")
 
     public_url = _clean(os.getenv("MINIAPP_PUBLIC_URL"))
+    if not public_url and on_render:
+        public_url = _clean(os.getenv("RENDER_EXTERNAL_URL"))
+    if public_url:
+        public_url = public_url.rstrip("/")
     if public_url and not public_url.startswith("https://"):
         raise ConfigError("MINIAPP_PUBLIC_URL must start with https:// (Telegram requires HTTPS)")
 
@@ -142,7 +159,7 @@ def load_settings(env_file: Path | None = None) -> Settings:
         asr_dtype=asr_dtype,
         database_path=db_path,
         miniapp_public_url=public_url,
-        miniapp_host=_clean(os.getenv("MINIAPP_HOST")) or DEFAULT_MINIAPP_HOST,
+        miniapp_host=_clean(os.getenv("MINIAPP_HOST")) or ("0.0.0.0" if on_render else DEFAULT_MINIAPP_HOST),
         miniapp_port=port,
         demo_allowed_telegram_ids=_parse_id_list(
             "DEMO_ALLOWED_TELEGRAM_IDS", os.getenv("DEMO_ALLOWED_TELEGRAM_IDS")

@@ -1,0 +1,6 @@
+# Runtime for the Telegram bot and the Mini App on one host (Render, $7 / 512 MB plan).
+# No Streamlit, no tests, and no speech-model packages: those need about 4 GB of RAM.
+# aiogram brings aiohttp, which is the Mini App server.
+aiogram>=3.13,<4
+python-dotenv>=1.0
+numpy>=1.26

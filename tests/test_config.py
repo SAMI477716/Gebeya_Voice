@@ -8,7 +8,7 @@ from logging_config import REDACTED, RedactingFilter
 ENV_VARS = [
     "TELEGRAM_BOT_TOKEN", "HF_TOKEN", "LEYU_API_KEY", "ASR_MODEL_ID", "ASR_DTYPE", "DATABASE_PATH",
     "MINIAPP_PUBLIC_URL", "MINIAPP_HOST", "MINIAPP_PORT", "DEMO_ALLOWED_TELEGRAM_IDS",
-    "PRICE_STALE_AFTER_DAYS", "LOG_LEVEL",
+    "PRICE_STALE_AFTER_DAYS", "LOG_LEVEL", "RENDER", "PORT", "RENDER_EXTERNAL_URL",
 ]
 
 
@@ -75,6 +75,30 @@ def test_log_filter_redacts_token_shapes():
     record = logging.LogRecord("t", logging.INFO, "x", 1, msg, (), None)
     RedactingFilter().filter(record)
     assert "AAAA" not in record.getMessage() and "hf_b" not in record.getMessage()
+
+
+def test_render_binds_the_public_port_and_keeps_the_database(monkeypatch, clean_env):
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("PORT", "10000")
+    monkeypatch.setenv("RENDER_EXTERNAL_URL", "https://gebeya-voice.onrender.com/")
+    s = load_settings(clean_env)
+    assert s.miniapp_host == "0.0.0.0"
+    assert s.miniapp_port == 10000
+    assert s.miniapp_public_url == "https://gebeya-voice.onrender.com"
+    assert s.database_path.as_posix() == "/var/data/gebeya.db"
+
+
+def test_explicit_miniapp_settings_win_over_render(monkeypatch, clean_env):
+    monkeypatch.setenv("RENDER", "true")
+    monkeypatch.setenv("PORT", "10000")
+    monkeypatch.setenv("MINIAPP_HOST", "127.0.0.1")
+    monkeypatch.setenv("MINIAPP_PORT", "8742")
+    monkeypatch.setenv("MINIAPP_PUBLIC_URL", "https://tunnel.example")
+    monkeypatch.setenv("DATABASE_PATH", "data/gebeya.db")
+    s = load_settings(clean_env)
+    assert (s.miniapp_host, s.miniapp_port) == ("127.0.0.1", 8742)
+    assert s.miniapp_public_url == "https://tunnel.example"
+    assert s.database_path.name == "gebeya.db"
 
 
 def test_asr_dtype_is_validated(monkeypatch):

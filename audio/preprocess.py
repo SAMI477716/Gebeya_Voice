@@ -19,7 +19,6 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
-import soundfile as sf
 
 logger = logging.getLogger(__name__)
 
@@ -125,6 +124,10 @@ def write_wav(samples: np.ndarray, destination: Path | str) -> Path:
     """Write 16 kHz mono 16-bit PCM WAV."""
     destination = Path(destination)
     destination.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        import soundfile as sf
+    except Exception as exc:  # noqa: BLE001 - a text-only host has no libsndfile
+        raise AudioError("Audio conversion is not available on this server.") from exc
     sf.write(str(destination), samples, TARGET_SAMPLE_RATE, subtype="PCM_16")
     return destination
 

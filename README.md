@@ -202,15 +202,14 @@ were written by an AI assistant and have not been verified by a native speaker.
 |---|---|---|
 | Website (`site/`) | Vercel, from the GitHub `main` branch | Static, bilingual landing page. Hosts no bot logic, Mini App or data. Set **Root Directory** to `site`, framework preset "Other" |
 | Operator dashboard (`app/`) | Streamlit Community Cloud, from GitHub | Main file `app/main.py`, dependencies in `app/requirements.txt`, secrets `DASHBOARD_PASSWORD` and `DASHBOARD_SEED_DEMO`. Separate demo database; sleeps when idle |
-| Telegram bot and Mini App | One demo machine | The bot connects out to Telegram. The Mini App is exposed over HTTPS through a free Cloudflare quick tunnel, whose address changes on restart, so "Error 1033" or "failed to load" means the demo machine slept or the tunnel restarted |
+| Telegram bot and Mini App | Demo machine today; Render service prepared | One process (`python -m bot`) serves both. The demo machine must stay on until that Render service is live. Steps: [`docs/DEPLOY_RENDER.md`](docs/DEPLOY_RENDER.md) |
 
 
-> **The machine must stay on.** The Telegram bot and the Mini App only work while the demo machine is running and the
-> bot, the Mini App server and the Cloudflare tunnel are all started. If the machine is off, asleep or restarted, the bot
-> stops answering and the Mini App shows "failed to load" or Cloudflare "Error 1033". The tunnel address also changes
-> after a restart, so `MINIAPP_PUBLIC_URL` must be updated and the bot restarted. The website and the dashboard are
-> hosted separately and keep working. A fixed, always-on deployment (planned: Render) will remove this limitation; see
-> the [Roadmap](#roadmap).
+> **Until the Render service is live, the demo machine must stay on.** The bot and the Mini App only answer while that
+> machine is running and the bot, the Mini App server and the Cloudflare tunnel are all started. If it is off, asleep or
+> restarted, the bot stops answering and the Mini App shows "failed to load" or Cloudflare "Error 1033", and the tunnel
+> address changes. The website and the dashboard are hosted separately and keep working. The Render setup (one $7
+> service, text and prices; voice needs a larger plan) is in [`docs/DEPLOY_RENDER.md`](docs/DEPLOY_RENDER.md).
 
 ## Repository layout
 
@@ -221,8 +220,9 @@ were written by an AI assistant and have not been verified by a native speaker.
 | `services/` | Business logic shared by all frontends |
 | `audio/` | Convert audio to 16 kHz mono WAV and chunk it |
 | `asr/` | Speech recognition and field extraction |
-| `bot/` | Telegram bot (Aiogram): menu, selling, browsing, voice |
+| `bot/` | Telegram bot (Aiogram): menu, selling, browsing, voice. Started together with the Mini App |
 | `miniapp/` | Mini App server: JSON API, Telegram sign-in check, the screens (`static/`) |
+| `telegram/` | Render install list for that one bot + Mini App service (`requirements.txt`) |
 | `app/` | Streamlit dashboard (overview, listings, prices, speech evaluation) and its slim `requirements.txt` |
 | `eval/` | WER/CER evaluation |
 | `leyu/` | Access to the public Leyu datasets on Hugging Face (for evaluation) |
@@ -244,8 +244,9 @@ were written by an AI assistant and have not been verified by a native speaker.
 Done: foundation, database, text MVP, speech recognition, Telegram bot, Mini App, Streamlit dashboard, public website,
 hosted dashboard.
 Next: evaluate speech recognition on short market sentences recorded by native speakers, have a fluent speaker review all
-Amharic wording. **Next deployment step: move the bot and Mini App from the demo machine to [Render](https://render.com)**,
-so they run always-on at a fixed address without a tunnel (a larger plan is needed for voice recognition). Ideas for newcomers are in
+Amharic wording. **Deploy the bot and Mini App on [Render](https://render.com)** with the prepared
+[`telegram/requirements.txt`](telegram/requirements.txt) (see [`docs/DEPLOY_RENDER.md`](docs/DEPLOY_RENDER.md)).
+The $7 plan covers text, search and prices; voice recognition needs a larger plan. Ideas for newcomers are in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Contributing

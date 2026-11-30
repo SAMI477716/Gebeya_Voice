@@ -72,6 +72,17 @@ def test_app_overview_is_linked_and_states_the_start_point():
     assert "## The operator dashboard (Streamlit)" in overview and "DASHBOARD_PASSWORD" in overview
 
 
+def test_render_requirements_stay_small_enough_for_the_starter_plan():
+    lines = [
+        line.lower() for line in (ROOT / "telegram" / "requirements.txt").read_text(encoding="utf-8").splitlines()
+        if line.strip() and not line.lstrip().startswith("#")
+    ]
+    text = "\n".join(lines)
+    for banned in ("torch", "transformers", "streamlit", "pytest"):
+        assert banned not in text
+    assert "aiogram" in text
+
+
 def test_architecture_diagram_is_shipped_and_linked():
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
     overview = (ROOT / "docs" / "APP_OVERVIEW.md").read_text(encoding="utf-8")
