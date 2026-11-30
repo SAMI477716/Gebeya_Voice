@@ -1,4 +1,4 @@
-import { banner, bi, cropPhoto, h, icon, M } from "../ui.js";
+import { banner, bi, cropPhoto, h, icon, M } from "../ui.js?v=3";
 import { state } from "../state.js";
 
 const tile = (href, ico, title, text) => h("a", { class: "tile", href },

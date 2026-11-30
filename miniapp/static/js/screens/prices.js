@@ -1,5 +1,5 @@
 import { api } from "../api.js";
-import { banner, bi, cropPhoto, errorMessage, formatNumber, h, M } from "../ui.js";
+import { banner, bi, cropPhoto, errorMessage, formatNumber, h, M } from "../ui.js?v=3";
 import { state } from "../state.js";
 
 const STATUS = {

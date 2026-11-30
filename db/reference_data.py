@@ -21,6 +21,18 @@ CROPS: tuple[AliasSet, ...] = (
              ("red onion", "ቀይ ሽንኩርት")),
     AliasSet("coffee", "Coffee", "ቡና",
              ("washed coffee", "የታጠበ ቡና")),
+    AliasSet("beloke", "Beloke", "በለኬ",
+             ("beloke", "በሎኬ")),
+    AliasSet("wheat", "Wheat", "ስንዴ",
+             ("sinde", "snde", "wheat")),
+    AliasSet("berbere", "Berbere", "በርበሬ",
+             ("berbere", "barbare")),
+    AliasSet("garlic", "Garlic", "ነጭ ሽንኩርት",
+             ("nech shinkurt", "nech shnkurt", "white garlic", "garlic")),
+    AliasSet("lentils", "Lentils", "ምስር",
+             ("misir", "misr", "lentil")),
+    AliasSet("ginger", "Ginger", "ዝንጅብል",
+             ("zinjibil", "znjbl", "ginger")),
 )
 
 MARKETS: tuple[AliasSet, ...] = (

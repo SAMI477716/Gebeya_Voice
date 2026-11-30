@@ -1,6 +1,6 @@
 import { api } from "../api.js";
 import { Recorder, micErrorMessage, micSupported } from "../recorder.js";
-import { banner, bi, cropPhoto, errorMessage, fill, formatNumber, h, icon, M } from "../ui.js";
+import { banner, bi, cropPhoto, errorMessage, fill, formatNumber, h, icon, M } from "../ui.js?v=3";
 import { state } from "../state.js";
 
 export function listingCard(item) {

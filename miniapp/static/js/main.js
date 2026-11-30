@@ -1,12 +1,12 @@
 import { api, health, setInitData, hasInitData } from "./api.js";
 import { banner, bi, errorMessage, h, icon, M } from "./ui.js";
 import { state } from "./state.js";
-import home from "./screens/home.js";
+import home from "./screens/home.js?v=3";
 import sell from "./screens/sell.js";
-import review from "./screens/review.js?v=2";
+import review from "./screens/review.js?v=3";
 import saved from "./screens/saved.js";
-import find from "./screens/find.js";
-import prices from "./screens/prices.js";
+import find from "./screens/find.js?v=3";
+import prices from "./screens/prices.js?v=3";
 import mine from "./screens/mine.js";
 
 const tg = window.Telegram && window.Telegram.WebApp;

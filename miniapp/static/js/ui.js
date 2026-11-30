@@ -73,7 +73,7 @@ export function errorMessage(error) {
     : M("ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።", "Something went wrong. Please try again.");
 }
 
-const CROP_KEYS = new Set(["teff", "maize", "onion", "coffee"]);
+const CROP_KEYS = new Set(["teff", "maize", "onion", "coffee", "beloke", "wheat", "berbere", "garlic", "lentils", "ginger"]);
 
 /** A photo for a crop, or nothing when we have none (so an unknown crop never shows a broken image). */
 export function cropPhoto(key, size = "md") {

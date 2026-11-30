@@ -175,7 +175,7 @@ Python program. A static website and an operator dashboard are deployed separate
 
 - **Leyu Amharic speech datasets** (huggingface.co/leyu-amharic, CC BY 4.0) are used **only to measure speech
   recognition accuracy** (15 to 50 clips from five dialects). Nothing is trained on them and no audio is stored.
-- **Demo listings and prices** (teff, maize, onion and coffee in five markets) and the crop and market spellings
+- **Demo listings and prices** (teff, maize, onion, coffee, wheat, berbere, garlic, lentils, ginger and beloke) and the crop and market spellings
   are illustrative, written by the AI assistant, labelled DEMO and not real prices. A native speaker should check them.
 
 ## Limitations

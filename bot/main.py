@@ -75,6 +75,7 @@ def prepare_database(runtime: Runtime) -> None:
     """Open the database and load the pilot crops and markets. Safe on every start."""
     with runtime.db() as conn:
         seed.seed_reference(conn)
+        seed.ensure_demo_prices(conn)
 
 
 async def run(settings: Settings, with_miniapp: bool = True) -> None:

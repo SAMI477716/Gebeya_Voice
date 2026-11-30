@@ -28,6 +28,17 @@ DEMO_SOURCE = "Demo data (illustrative, not an official or live price)"
 DEMO_SELLER_NAME = "Demo seller"
 
 
+# Illustrative only. Each row is stored as demo data with a source label, not as a live price.
+DEMO_PRICES = (
+    ("wheat", "adama", 4800, "quintal", 4),
+    ("berbere", "adama", 780, "kg", 2),
+    ("garlic", "meki", 140, "kg", 5),
+    ("lentils", "shashamene", 130, "kg", 6),
+    ("ginger", "jimma", 160, "kg", 3),
+    ("beloke", "hawassa", 200, "kg", 4),
+)
+
+
 def seed_reference(conn: sqlite3.Connection) -> None:
     """Idempotent: safe to run on every start."""
     for crop in CROPS:
@@ -82,6 +93,32 @@ def seed_demo(conn: sqlite3.Connection, today: date | None = None) -> bool:
             confirmed=True,
         )
     return True
+
+
+def ensure_demo_prices(conn: sqlite3.Connection, today: date | None = None) -> int:
+    """Add a labelled demo price for each new crop that does not have one yet."""
+    today = today or date.today()
+    enumerator = store.get_or_create_user(conn, None, "Demo enumerator", role="enumerator")
+    added = 0
+    for crop_key, market_key, price, unit, age_days in DEMO_PRICES:
+        crop = store.get_crop_by_key(conn, crop_key)
+        market = store.get_market_by_key(conn, market_key)
+        if crop is None or market is None:
+            continue
+        if store.get_latest_price_observation(conn, crop.id, market.id) is not None:
+            continue
+        observed = today - timedelta(days=age_days)
+        store.add_price_observation(
+            conn,
+            NewPriceObservation(
+                crop_id=crop.id, market_id=market.id, price=price, unit=unit,
+                observed_on=observed.isoformat(), source_name=DEMO_SOURCE,
+                source_type="demo_seed", entered_by=enumerator.id, is_demo=True,
+            ),
+            confirmed=True,
+        )
+        added += 1
+    return added
 
 
 def main() -> None:

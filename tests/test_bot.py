@@ -40,7 +40,11 @@ def test_startup_loads_the_crop_photos_reference(tmp_path):
     prepare_database(runtime)
     with runtime.db() as conn:
         keys = {crop.key for crop in store.list_crops(conn)}
-    assert keys == {"teff", "maize", "onion", "coffee"}
+    assert {"teff", "maize", "onion", "coffee", "beloke", "wheat", "berbere", "garlic", "lentils", "ginger"} <= keys
+    with runtime.db() as conn:
+        garlic = store.get_crop_by_key(conn, "garlic")
+        price = store.get_latest_price_observation(conn, garlic.id)
+    assert price is not None and price.is_demo and price.unit == "kg"
 
 
 @pytest.fixture
