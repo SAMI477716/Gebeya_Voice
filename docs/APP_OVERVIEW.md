@@ -55,8 +55,8 @@ contains:
 - screenshots and a list of the crops in the pilot,
 - a link to the source code.
 
-It exists to give judges and other people **one stable public link** to find the bot, because the Mini App address
-(a temporary tunnel) changes. Vercel only serves the files in [`site/`](../site/) (see [`vercel.json`](../vercel.json)).
+It exists to give judges and other people **one stable public link** to find the bot. The Mini App itself is served by
+the bot's process on Render at <https://gebeya-voice.onrender.com/>. Vercel only serves the files in [`site/`](../site/) (see [`vercel.json`](../vercel.json)).
 It hosts **no bot logic, no Mini App and no data**. If the site were removed, the bot, the Mini App and the dashboard
 would keep working exactly the same.
 
@@ -102,15 +102,15 @@ dashboard all go through it. Nothing is saved or published without that explicit
                  /                               \
      chat with @GebeyaVoiceBot              Mini App (full screen web page)
                  |                               |  HTTPS
-                 |                      Cloudflare quick tunnel (temporary)
+                 |                      https://gebeya-voice.onrender.com
                  |                               |
         +--------+-------------------------------+---------+
-        |  One machine, one Python process: python -m bot  |
-        |    Aiogram bot (polls Telegram, no public port)  |
-        |    aiohttp Mini App server + JSON API (:8742)    |
-        |    speech model loaded once, shared              |
-        |           services/  (shared business rules)     |
-        |           SQLite file: data/gebeya.db            |
+        |  Render, one Python process: python -m bot       |
+        |    Aiogram bot (polls Telegram)                  |
+        |    aiohttp Mini App server + JSON API            |
+        |    services/  (shared business rules)            |
+        |    SQLite file on the Render disk                |
+        |    speech model is not loaded on this plan       |
         +--------------------------------------------------+
                  |
    Streamlit operator dashboard (separate process, :8743, this computer only)
@@ -120,23 +120,21 @@ dashboard all go through it. Nothing is saved or published without that explicit
 
 | Component | What it is | Where it runs |
 |---|---|---|
-| Telegram bot (`bot/`) | Aiogram 3. Menus, buttons, voice messages. Connects out to Telegram, so it needs no public address | The project machine |
-| Mini App server (`miniapp/`) | aiohttp. Serves the static page in `miniapp/static/` and a JSON API. Every API call is checked against Telegram's signed `initData` | Same process as the bot, port 8742 |
-| Shared services (`services/`) | Drafts, listings, prices, voice, rate limiting. Same rules for every frontend | Inside the same process |
-| Speech and extraction (`audio/`, `asr/`) | ffmpeg conversion, the speech model, rule-based extraction | Inside the same process |
-| Database (`db/`) | SQLite, one file | The project machine, `data/gebeya.db` |
+| Telegram bot (`bot/`) | Aiogram 3. Menus, buttons, voice messages. Connects out to Telegram | Render, same service as the Mini App |
+| Mini App server (`miniapp/`) | aiohttp. Serves the static page in `miniapp/static/` and a JSON API. Every API call is checked against Telegram's signed `initData` | Render, <https://gebeya-voice.onrender.com/> |
+| Shared services (`services/`) | Drafts, listings, prices, voice, rate limiting. Same rules for every frontend | Inside the same Render process |
+| Speech and extraction (`audio/`, `asr/`) | ffmpeg conversion, the speech model, rule-based extraction | The model is not running on the Render plan. Typed text still extracts fields with the rules |
+| Database (`db/`) | SQLite, one file | Render disk, `/var/data/gebeya.db` |
 | Operator dashboard (`app/`) | Streamlit: overview, listings, prices, speech evaluation. Optional password | The project machine, localhost only, port 8743 (see [The operator dashboard](#the-operator-dashboard-streamlit)) |
 | Launcher site (`site/`) | Static HTML and CSS | Vercel, deployed from the GitHub `main` branch |
-| Tunnel | A free Cloudflare quick tunnel that gives the Mini App an HTTPS address | The project machine, temporary |
+| Tunnel | Used only if you run the Mini App on your own computer. The hosted demo does not use one | Local setup only |
 
-### Why the Mini App can show "Error 1033" or "failed to load"
+### Why the Mini App can show "failed to load"
 
-Telegram only opens Mini Apps over HTTPS. The demo gets an HTTPS address from a free Cloudflare quick tunnel. Those
-addresses are random, last only while the tunnel process runs, and the demo machine can go to sleep. When the
-tunnel stops or restarts, the old address no longer works and Cloudflare shows **Error 1033** (or the Mini App says
-"failed to load" or "couldn't connect"). The bot chat itself keeps working while the bot process runs because it does
-not use the tunnel. To recover, send `/app` to the bot and tap the **new** button (old buttons keep the old address).
-A permanent fix needs an always-on host with a fixed HTTPS address (see "Deploying publicly" in the README).
+Telegram only opens Mini Apps over HTTPS. The hosted demo uses the fixed address
+<https://gebeya-voice.onrender.com/>. If an old button still points at a previous tunnel address, Telegram shows
+"failed to load" or Cloudflare **Error 1033**. Send `/app` and tap the new button. The bot chat itself does not use
+that address.
 
 ## The operator dashboard (Streamlit)
 
@@ -240,7 +238,7 @@ The schema is in [`db/schema.sql`](../db/schema.sql).
 - **Crop photos in the Mini App are AI-generated illustrations**, not photos of real stock.
 - **Amharic wording is unreviewed.** All Amharic text, number words and unit spellings were written by an AI
   assistant and have not been checked by a native speaker.
-- **No production hosting.** The demo runs from a single machine and can be offline; the tunnel address is temporary.
+- **Voice is off on the hosted bot.** The bot and Mini App run at <https://gebeya-voice.onrender.com/>. That plan has 512 MB of RAM, so the speech model is not loaded. Typed listings, search and prices work. The database there starts empty and is separate from the dashboard.
 - **No user study** with sellers or buyers yet. Out of scope for this pilot: notifications, alerts, other languages,
   buyer-seller chat, payments.
 

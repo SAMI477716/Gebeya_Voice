@@ -42,8 +42,8 @@
 <text x="400" y="370" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Chat menu, buttons, voice notes</text>
 <text x="400" y="391" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">/start /sell /find /price /mylistings /app</text>
 <text x="400" y="412" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Amharic first, English alongside</text>
-<rect x="400" y="436" width="109" height="24" rx="12" fill="#0f766e" />
-<text x="411" y="453" font-size="12.5" font-weight="700" fill="#fff" text-anchor="start">Demo machine</text>
+<rect x="400" y="436" width="72" height="24" rx="12" fill="#0f766e" />
+<text x="411" y="453" font-size="12.5" font-weight="700" fill="#fff" text-anchor="start">Render</text>
 <rect x="780" y="280" width="360" height="192" rx="16" fill="#fff" stroke="#2d6a4f" stroke-width="2.2" filter="url(#sh)"/>
 <rect x="780" y="280" width="360" height="8" rx="4" fill="#2d6a4f" />
 <text x="800" y="320" font-size="21" font-weight="700" fill="#2d6a4f" text-anchor="start">Telegram Mini App</text>
@@ -51,8 +51,8 @@
 <text x="800" y="370" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Five screens, full screen, crop photos</text>
 <text x="800" y="391" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Records voice with the browser</text>
 <text x="800" y="412" font-size="14.5" font-weight="400" fill="#52606d" text-anchor="start">Checks Telegram&#x27;s signed initData</text>
-<rect x="800" y="436" width="253" height="24" rx="12" fill="#0f766e" />
-<text x="811" y="453" font-size="12.5" font-weight="700" fill="#fff" text-anchor="start">Demo machine + Cloudflare tunnel</text>
+<rect x="800" y="436" width="72" height="24" rx="12" fill="#0f766e" />
+<text x="811" y="453" font-size="12.5" font-weight="700" fill="#fff" text-anchor="start">Render</text>
 <rect x="1180" y="280" width="440" height="192" rx="16" fill="#fff" stroke="#c2255c" stroke-width="2.2" filter="url(#sh)"/>
 <rect x="1180" y="280" width="440" height="8" rx="4" fill="#c2255c" />
 <text x="1200" y="320" font-size="21" font-weight="700" fill="#c2255c" text-anchor="start">Operator dashboard</text>
@@ -169,11 +169,11 @@
 <rect x="60" y="990" width="63" height="24" rx="12" fill="#111827" />
 <text x="71" y="1007" font-size="12" font-weight="700" fill="#fff" text-anchor="start">Vercel</text>
 <text x="132" y="1008" font-size="13" font-weight="400" fill="#52606d" text-anchor="start">website only</text>
-<rect x="60" y="1018" width="105" height="24" rx="12" fill="#0f766e" />
-<text x="71" y="1035" font-size="12" font-weight="700" fill="#fff" text-anchor="start">Demo machine</text>
-<text x="184" y="1036" font-size="13" font-weight="400" fill="#52606d" text-anchor="start">bot, Mini App, model, DB</text>
+<rect x="60" y="1018" width="68" height="24" rx="12" fill="#0f766e" />
+<text x="71" y="1035" font-size="12" font-weight="700" fill="#fff" text-anchor="start">Render</text>
+<text x="138" y="1036" font-size="13" font-weight="400" fill="#52606d" text-anchor="start">bot, Mini App, database</text>
 <rect x="60" y="1046" width="126" height="24" rx="12" fill="#c2255c" />
 <text x="71" y="1063" font-size="12" font-weight="700" fill="#fff" text-anchor="start">Streamlit Cloud</text>
 <text x="190" y="1064" font-size="13" font-weight="400" fill="#52606d" text-anchor="start">dashboard, own demo DB</text>
-<text x="820.0" y="1126" font-size="14" font-weight="400" fill="#52606d" text-anchor="middle">Repository: github.com/SAMI477716/Gebeya_Voice   ·   Website: gebeya-voice.vercel.app   ·   Dashboard: gebeyavoice-dashboard.streamlit.app</text>
+<text x="820.0" y="1126" font-size="14" font-weight="400" fill="#52606d" text-anchor="middle">Bot and Mini App: gebeya-voice.onrender.com   ·   Website: gebeya-voice.vercel.app   ·   Dashboard: gebeyavoice-dashboard.streamlit.app</text>
 </svg>

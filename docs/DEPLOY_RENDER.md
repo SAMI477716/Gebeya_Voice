@@ -1,5 +1,7 @@
 # Deploy the bot and Mini App on Render
 
+The live service is <https://gebeya-voice.onrender.com/>. The steps below are how that service was created.
+
 One paid web service runs both. `python -m bot` starts Telegram long polling and the Mini App
 HTTP server in the same process, on the same SQLite file. Two Render services would be two
 databases and two pollers on one bot token, so they are not split.

@@ -18,11 +18,12 @@ please read [Limitations](#limitations) before relying on any figure.
 |---|---|---|
 | **Website** (Amharic and English) | <https://gebeya-voice.vercel.app/> | Public landing page on Vercel: QR code, how-to guide, screenshots. Opens the bot |
 | **Telegram bot** (start here) | [@GebeyaVoiceBot](https://t.me/GebeyaVoiceBot) | The product itself. Send `/start`. The **Mini App** opens from the bot's button |
+| **Bot and Mini App server** | <https://gebeya-voice.onrender.com/> | Always-on Render service. Text listings, search and prices. Voice needs a larger machine |
 | **Operator dashboard** | <https://gebeyavoice-dashboard.streamlit.app/> | Streamlit app on Streamlit Community Cloud. Password protected; fully labelled demo data |
 | **Source code** | <https://github.com/SAMI477716/Gebeya_Voice> | Apache-2.0 |
 
-The bot and the Mini App answer only while the demo server is running; the website and the dashboard are hosted
-separately. The Mini App is launched from the bot (it is served by the bot's own server, not by Vercel). See
+The bot and the Mini App run together on Render at <https://gebeya-voice.onrender.com/>. The website and the
+dashboard are hosted separately. The Mini App is launched from the bot, not from the Vercel site. See
 [Deployment status](#deployment-status) and the plain-language [app overview](docs/APP_OVERVIEW.md).
 
 ## Contents
@@ -53,8 +54,9 @@ No installation is needed.
    password the project owner gave you. Its data is a separate demo copy and does not include what you just entered
    in the bot.
 
-If the bot or Mini App does not respond, the demo server is offline; try again later. If the Mini App says "failed to
-load", send `/app` again and tap the new button. To run everything yourself, see [Run it locally](#run-it-locally).
+If the Mini App says "failed to load", send `/app` again and tap the new button. A voice note on the hosted bot gets
+"could not transcribe": the speech model does not fit this plan. Typing a listing works. To run everything yourself,
+including voice, see [Run it locally](#run-it-locally).
 
 ## Screenshots
 
@@ -189,8 +191,9 @@ Python program. A static website and an operator dashboard are deployed separate
   and the dashboard. Manual testing in Telegram was done by the project owner only. There has been no user study with
   sellers or buyers.
 - **Platforms.** Developed and tested on Linux. Reviewed for Windows but not fully run there (see [Windows notes](#windows-notes)).
-- **Hosting.** There is no production deployment. The bot and Mini App run from a single demo machine and can be offline;
-  the hosted dashboard has its own demo database and is not connected to the bot's data.
+- **Hosting.** The bot and Mini App are on Render (`https://gebeya-voice.onrender.com/`), one paid service with 512 MB
+  of RAM. Text listings, search and prices work. Voice does not: the speech model needs about 8 GB while loading.
+  The hosted dashboard has its own demo database and is not connected to the bot's data. The Render database starts empty.
 
 
 **Needs a fluent Amharic reviewer:** the number words, unit spellings and every Amharic message
@@ -202,14 +205,13 @@ were written by an AI assistant and have not been verified by a native speaker.
 |---|---|---|
 | Website (`site/`) | Vercel, from the GitHub `main` branch | Static, bilingual landing page. Hosts no bot logic, Mini App or data. Set **Root Directory** to `site`, framework preset "Other" |
 | Operator dashboard (`app/`) | Streamlit Community Cloud, from GitHub | Main file `app/main.py`, dependencies in `app/requirements.txt`, secrets `DASHBOARD_PASSWORD` and `DASHBOARD_SEED_DEMO`. Separate demo database; sleeps when idle |
-| Telegram bot and Mini App | Demo machine today; Render service prepared | One process (`python -m bot`) serves both. The demo machine must stay on until that Render service is live. Steps: [`docs/DEPLOY_RENDER.md`](docs/DEPLOY_RENDER.md) |
+| Telegram bot and Mini App | Render, <https://gebeya-voice.onrender.com/> | One process (`python -m bot`) serves both, from the GitHub `main` branch. Fixed HTTPS address, 1 GB disk for `gebeya.db`. Voice is off on this plan. Setup notes: [`docs/DEPLOY_RENDER.md`](docs/DEPLOY_RENDER.md) |
 
 
-> **Until the Render service is live, the demo machine must stay on.** The bot and the Mini App only answer while that
-> machine is running and the bot, the Mini App server and the Cloudflare tunnel are all started. If it is off, asleep or
-> restarted, the bot stops answering and the Mini App shows "failed to load" or Cloudflare "Error 1033", and the tunnel
-> address changes. The website and the dashboard are hosted separately and keep working. The Render setup (one $7
-> service, text and prices; voice needs a larger plan) is in [`docs/DEPLOY_RENDER.md`](docs/DEPLOY_RENDER.md).
+> **The bot and Mini App no longer depend on the demo machine.** They stay up at
+> <https://gebeya-voice.onrender.com/> while that service is running. Listings typed there are kept on its disk.
+> A voice note is answered with "could not transcribe" until the speech model runs on a machine with about 8 GB of RAM.
+> The website and the dashboard are still separate. Only one process may use the bot token.
 
 ## Repository layout
 
@@ -242,11 +244,9 @@ were written by an AI assistant and have not been verified by a native speaker.
 ## Roadmap
 
 Done: foundation, database, text MVP, speech recognition, Telegram bot, Mini App, Streamlit dashboard, public website,
-hosted dashboard.
+hosted dashboard, and the bot plus Mini App on Render (<https://gebeya-voice.onrender.com/>).
 Next: evaluate speech recognition on short market sentences recorded by native speakers, have a fluent speaker review all
-Amharic wording. **Deploy the bot and Mini App on [Render](https://render.com)** with the prepared
-[`telegram/requirements.txt`](telegram/requirements.txt) (see [`docs/DEPLOY_RENDER.md`](docs/DEPLOY_RENDER.md)).
-The $7 plan covers text, search and prices; voice recognition needs a larger plan. Ideas for newcomers are in
+Amharic wording, and run the speech model beside the Render service so voice works on the hosted bot. Ideas for newcomers are in
 [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Contributing
