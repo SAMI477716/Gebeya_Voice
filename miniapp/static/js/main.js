@@ -3,7 +3,7 @@ import { banner, bi, errorMessage, h, icon, M } from "./ui.js";
 import { state } from "./state.js";
 import home from "./screens/home.js";
 import sell from "./screens/sell.js";
-import review from "./screens/review.js";
+import review from "./screens/review.js?v=2";
 import saved from "./screens/saved.js";
 import find from "./screens/find.js";
 import prices from "./screens/prices.js";

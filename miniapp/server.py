@@ -30,6 +30,7 @@ async def set_static_types(request: web.Request, response: web.StreamResponse) -
     if content_type:
         charset = "; charset=utf-8" if content_type.startswith("text/") else ""
         response.headers["Content-Type"] = content_type + charset
+        response.headers["Cache-Control"] = "no-cache"
 
 
 async def index(request: web.Request) -> web.StreamResponse:

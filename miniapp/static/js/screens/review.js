@@ -17,6 +17,16 @@ function statusBadge(field) {
     : h("span", { class: "badge proposed" }, "የተጠቆመ፣ ያረጋግጡ / Proposed, please check");
 }
 
+function cropPicker(field, ref, onChange) {
+  return h("div", { class: "crop-grid", role: "listbox", "aria-label": "Crop" },
+    ref.crops.map((item) => h("button", {
+      type: "button",
+      class: "crop-card",
+      "aria-pressed": String(item.key === field.value),
+      onclick: () => { if (item.key !== field.value) onChange(field.name, item.key); },
+    }, cropPhoto(item.key, "cover"), h("span", { class: "crop-name" }, item.am, h("small", {}, item.en)))));
+}
+
 function control(field, ref, onChange) {
   const id = `f-${field.name}`;
   const emit = (el) => onChange(field.name, el.value);
@@ -91,10 +101,9 @@ export default async function review([draftId]) {
         h("div", { class: "hint" }, "ድምፁ በማሽን የተተረጎመ ነው፤ ስህተት ሊኖረው ይችላል። · Machine transcription can contain mistakes.")) : null,
       banner("warn", bi(M("እባክዎ ዝርዝሩን ያረጋግጡ። እስኪያረጋግጡ ድረስ ምንም አይቀመጥም።", "Please check the details. Nothing is saved until you confirm."))),
       problems._ ? banner("error", problems._) : null,
-      data.fields.map((field) => h("label", { class: "field", for: `f-${field.name}` },
+      data.fields.map((field) => h(field.name === "crop" ? "div" : "label", { class: "field", for: field.name === "crop" ? null : `f-${field.name}` },
         h("span", { class: "field-head" }, bi(LABELS[field.name]), statusBadge(field)),
-        control(field, state.ref, correct),
-        field.name === "crop" ? cropPhoto(field.value, "wide") : null,
+        field.name === "crop" ? cropPicker(field, state.ref, correct) : control(field, state.ref, correct),
         field.note ? h("div", { class: "hint" }, field.note) : null,
         field.candidates.length ? h("div", { class: "hint" }, `ምናልባት / Possible: ${field.candidates.join(", ")}`) : null,
         problems[field.name] ? h("div", { class: "error-text", role: "alert" }, problems[field.name]) : null)),
