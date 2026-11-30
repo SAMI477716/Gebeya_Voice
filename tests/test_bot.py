@@ -46,7 +46,7 @@ def test_startup_loads_the_crop_photos_reference(tmp_path):
         beloke = store.get_crop_by_key(conn, "beloke")
         price = store.get_latest_price_observation(conn, garlic.id)
     assert price is not None and price.is_demo and price.unit == "kg"
-    assert beloke is not None and beloke.name_am == "በሎቄ"
+    assert beloke is not None and beloke.name_am == "ቦሎቄ"
 
 
 @pytest.fixture
