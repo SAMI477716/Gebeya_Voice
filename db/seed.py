@@ -38,6 +38,21 @@ DEMO_PRICES = (
     ("beloke", "hawassa", 200, "kg", 4),
 )
 
+# Seller listings for text search. Asking prices are labelled demo data, not market prices.
+# A crop is skipped when it already has a published listing, so this can follow seed_demo.
+DEMO_LISTINGS = (
+    ("teff", "adama", 5, "quintal", 9500),
+    ("onion", "meki", 10, "quintal", 4200),
+    ("maize", "shashamene", 12, "quintal", None),
+    ("coffee", "jimma", 4, "quintal", 11800),
+    ("beloke", "hawassa", 25, "kg", 220),
+    ("wheat", "adama", 8, "quintal", 5100),
+    ("berbere", "adama", 6, "kg", 820),
+    ("garlic", "meki", 15, "kg", 160),
+    ("lentils", "shashamene", 18, "kg", 145),
+    ("ginger", "jimma", 7, "kg", 175),
+)
+
 
 def seed_reference(conn: sqlite3.Connection) -> None:
     """Idempotent: safe to run on every start."""
@@ -117,6 +132,29 @@ def ensure_demo_prices(conn: sqlite3.Connection, today: date | None = None) -> i
             ),
             confirmed=True,
         )
+        added += 1
+    return added
+
+
+def ensure_demo_listings(conn: sqlite3.Connection) -> int:
+    """Add one labelled demo listing for each crop that has none yet.
+
+    Demo prices alone do not show up in Find. ``seed_demo`` also refuses to run once any
+    demo price exists, so a database that only received prices would have nothing to search.
+    """
+    seller = store.get_or_create_user(conn, None, DEMO_SELLER_NAME, role="seller")
+    added = 0
+    for crop_key, market_key, quantity, unit, asking_price in DEMO_LISTINGS:
+        crop = store.get_crop_by_key(conn, crop_key)
+        market = store.get_market_by_key(conn, market_key)
+        if crop is None or market is None:
+            continue
+        if store.search_listings(conn, crop_id=crop.id):
+            continue
+        store.create_listing(conn, NewListing(
+            seller.id, crop.id, quantity, unit, market.id, "text",
+            asking_price=asking_price, is_demo=True,
+        ))
         added += 1
     return added
 

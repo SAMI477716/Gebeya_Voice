@@ -27,6 +27,8 @@ UNCERTAIN = "uncertain"
 USER_PROVIDED = "user_provided"
 
 _NAME_PREFIXES = ("በ", "ከ", "ለ", "የ", "ወደ")
+# Accusative ን is written on the end of a name ("ቦሎቄን", "ጤፍን") and is not part of the name.
+_NAME_SUFFIX = "ን"
 
 
 @dataclass(frozen=True)
@@ -64,18 +66,28 @@ def fields_from_dict(data: dict[str, Any]) -> dict[str, FieldResult]:
 # --------------------------------------------------------------------------- name matching
 
 
+def _alias(alias_map: dict[str, str], parts: list[str]) -> str | None:
+    return alias_map.get(normalize_name(" ".join(parts)))
+
+
 def _lookup(alias_map: dict[str, str], tokens: list[str], start: int, size: int) -> str | None:
-    phrase = " ".join(tokens[start:start + size])
-    key = alias_map.get(normalize_name(phrase))
+    parts = tokens[start:start + size]
+    key = _alias(alias_map, parts)
     if key:
         return key
-    first = tokens[start]
+    variants = [parts]
+    first = parts[0]
     for prefix in _NAME_PREFIXES:
         if first.startswith(prefix) and len(first) > len(prefix):
-            stripped = " ".join([first[len(prefix):], *tokens[start + 1:start + size]])
-            key = alias_map.get(normalize_name(stripped))
-            if key:
-                return key
+            variants.append([first[len(prefix):], *parts[1:]])
+    for variant in tuple(variants):
+        head = variant[0]
+        if head.endswith(_NAME_SUFFIX) and len(head) > len(_NAME_SUFFIX):
+            variants.append([head[:-len(_NAME_SUFFIX)], *variant[1:]])
+    for variant in variants[1:]:
+        key = _alias(alias_map, variant)
+        if key:
+            return key
     return None
 
 

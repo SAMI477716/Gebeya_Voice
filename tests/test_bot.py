@@ -7,6 +7,7 @@ from bot.callbacks import DraftAction
 from bot.main import build_dispatcher, prepare_database
 from config import Settings
 from db import seed, store
+from services import listings
 from services.runtime import Runtime
 from tests.bot_harness import Chat, FakeSession
 from tests.helpers import BOT_TOKEN, FakeTranscriber, wav_bytes
@@ -47,6 +48,11 @@ def test_startup_loads_the_crop_photos_reference(tmp_path):
         price = store.get_latest_price_observation(conn, garlic.id)
     assert price is not None and price.is_demo and price.unit == "kg"
     assert beloke is not None and beloke.name_am == "ቦሎቄ"
+    with runtime.db() as conn:
+        found = listings.discover(conn, "ቦሎቄ ሀዋሳ")
+        suffixed = listings.discover(conn, "ቦሎቄን")
+    assert found.status == "ok" and found.listings[0].is_demo and found.listings[0].crop_key == "beloke"
+    assert suffixed.listings and suffixed.listings[0].crop_key == "beloke"
 
 
 @pytest.fixture

@@ -178,6 +178,13 @@ def test_empty_text(maps):
     assert all(r.status == MISSING for r in run("", maps).values())
 
 
+def test_accusative_suffix_is_not_part_of_the_name(maps):
+    crop, market = extract_crop_and_market("ቦሎቄን ሀዋሳ", *maps)
+    assert (crop.value, market.value) == ("beloke", "hawassa")
+    crop, _ = extract_crop_and_market("የጤፍን ዋጋ", *maps)
+    assert crop.value == "teff"
+
+
 def test_crop_and_market_for_questions(maps):
     crop, market = extract_crop_and_market("Where can I find maize in Hawassa?", *maps)
     assert (crop.value, market.value) == ("maize", "hawassa")

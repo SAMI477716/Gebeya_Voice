@@ -76,6 +76,7 @@ def prepare_database(runtime: Runtime) -> None:
     with runtime.db() as conn:
         seed.seed_reference(conn)
         seed.ensure_demo_prices(conn)
+        seed.ensure_demo_listings(conn)
 
 
 async def run(settings: Settings, with_miniapp: bool = True) -> None:

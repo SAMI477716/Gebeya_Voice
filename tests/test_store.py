@@ -340,6 +340,25 @@ def test_demo_data_covers_fresh_stale_and_missing_prices(conn):
     assert coffee is None
 
 
+def test_demo_prices_do_not_leave_text_search_empty(conn):
+    today = date(2026, 11, 28)
+    seed.ensure_demo_prices(conn, today)
+    assert seed.seed_demo(conn, today) is False
+    added = seed.ensure_demo_listings(conn)
+    assert added == len(seed.DEMO_LISTINGS)
+    beloke = store.search_listings(conn, crop_id=store.get_crop_by_key(conn, "beloke").id)
+    assert len(beloke) == 1 and beloke[0].is_demo and beloke[0].market_key == "hawassa"
+    assert seed.ensure_demo_listings(conn) == 0
+
+
+def test_ensure_listings_keeps_the_original_demo_rows(conn):
+    seed.seed_demo(conn, date(2026, 11, 28))
+    added = seed.ensure_demo_listings(conn)
+    maize = store.search_listings(conn, crop_id=store.get_crop_by_key(conn, "maize").id)
+    assert len(maize) == 1 and maize[0].asking_price is None
+    assert added == len(seed.DEMO_LISTINGS) - 3
+
+
 def test_demo_maize_listing_has_no_invented_price(conn):
     seed.seed_demo(conn)
     maize = store.search_listings(conn, crop_id=store.get_crop_by_key(conn, "maize").id)

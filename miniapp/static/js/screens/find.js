@@ -39,11 +39,14 @@ export default async function find([startCrop] = []) {
       const text = input.value.trim();
       const data = await api.listings(text ? { q: text } : { crop, market });
       const notes = data.messages.map((m) => h("div", { class: "hint" }, `${m.am} · ${m.en}`));
+      const understood = data.status !== "not_understood" && data.status !== "ambiguous";
       fill(results,
         heard ? banner("info", [bi(M("የሰማሁት", "I heard")), h("div", { class: "transcript" }, `“${heard}”`)]) : null,
         ...data.listings.map(listingCard),
         data.listings.length ? h("div", { class: "stack" }, ...notes)
-          : h("div", { class: "empty" }, h("h4", {}, "ምንም የተመዘገበ ምርት አልተገኘም / No matching listing recorded"), ...notes));
+          : h("div", { class: "empty" },
+              understood ? h("h4", {}, "ምንም የተመዘገበ ምርት አልተገኘም / No matching listing recorded") : null,
+              ...notes));
     } catch (error) {
       results.replaceChildren(banner("error", bi(errorMessage(error))),
         h("button", { class: "btn block", type: "button", onclick: () => search() }, bi(M("እንደገና ሞክር", "Try again"))));
