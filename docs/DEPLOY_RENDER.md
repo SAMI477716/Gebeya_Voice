@@ -7,8 +7,13 @@ HTTP server in the same process, on the same SQLite file. Two Render services wo
 databases and two pollers on one bot token, so they are not split.
 
 The $7 plan (0.5 CPU, 512 MB RAM) runs text listings, search and prices. It cannot load the
-speech model (about 4 GB). A voice note gets the app's normal "could not transcribe" reply.
-Voice needs a plan with 4 GB of RAM or more, plus `pip install -r requirements-asr.txt`.
+speech model (about 4 GB, peaking near 8 GB).
+Voice on this plan uses the speech service on the demo machine (`python -m scripts.asr_server`).
+Set `ASR_REMOTE_URL` to that service's HTTPS address and `ASR_REMOTE_TOKEN` to the same secret
+on both sides. The recording is sent there, transcribed, and not stored. Voice stops working
+when the demo machine or its tunnel is down; typing a listing still works. A plan with 8 GB
+of RAM or more can load the model itself (`pip install -r requirements-asr.txt`) and leave
+these two variables unset.
 
 ## Before you click Deploy
 

@@ -192,7 +192,8 @@ Python program. A static website and an operator dashboard are deployed separate
   sellers or buyers.
 - **Platforms.** Developed and tested on Linux. Reviewed for Windows but not fully run there (see [Windows notes](#windows-notes)).
 - **Hosting.** The bot and Mini App are on Render (`https://gebeya-voice.onrender.com/`), one paid service with 512 MB
-  of RAM. Text listings, search and prices work. Voice does not: the speech model needs about 8 GB while loading.
+  of RAM. Text listings, search and prices work. Voice is transcribed by the speech service on the demo
+  machine when `ASR_REMOTE_URL` is set; it stops when that machine is off. The model needs about 8 GB while loading.
   The hosted dashboard has its own demo database and is not connected to the bot's data. The Render database starts empty.
 
 

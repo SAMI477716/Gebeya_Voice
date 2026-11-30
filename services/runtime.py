@@ -55,4 +55,9 @@ class Runtime:
             return await asyncio.to_thread(self._transcribe_blocking, audio)
 
     def _transcribe_blocking(self, audio: bytes) -> TranscriptionResult:
+        url = self.settings.asr_remote_url
+        if url:
+            from services.remote_asr import transcribe_remote
+
+            return transcribe_remote(audio, url, self.settings.asr_remote_token or "")
         return voice.transcribe_audio(audio, self._transcriber_factory())

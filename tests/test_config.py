@@ -9,6 +9,7 @@ ENV_VARS = [
     "TELEGRAM_BOT_TOKEN", "HF_TOKEN", "LEYU_API_KEY", "ASR_MODEL_ID", "ASR_DTYPE", "DATABASE_PATH",
     "MINIAPP_PUBLIC_URL", "MINIAPP_HOST", "MINIAPP_PORT", "DEMO_ALLOWED_TELEGRAM_IDS",
     "PRICE_STALE_AFTER_DAYS", "LOG_LEVEL", "RENDER", "PORT", "RENDER_EXTERNAL_URL",
+    "ASR_REMOTE_URL", "ASR_REMOTE_TOKEN",
 ]
 
 
@@ -99,6 +100,20 @@ def test_explicit_miniapp_settings_win_over_render(monkeypatch, clean_env):
     assert (s.miniapp_host, s.miniapp_port) == ("127.0.0.1", 8742)
     assert s.miniapp_public_url == "https://tunnel.example"
     assert s.database_path.name == "gebeya.db"
+
+
+def test_remote_speech_url_requires_https_and_a_token(monkeypatch, clean_env):
+    monkeypatch.setenv("ASR_REMOTE_URL", "http://insecure.example")
+    with pytest.raises(ConfigError):
+        load_settings(clean_env)
+    monkeypatch.setenv("ASR_REMOTE_URL", "https://speech.example")
+    with pytest.raises(ConfigError):
+        load_settings(clean_env)
+    monkeypatch.setenv("ASR_REMOTE_TOKEN", "s" * 20)
+    s = load_settings(clean_env)
+    assert s.asr_remote_url == "https://speech.example"
+    assert "s" * 20 not in str(s.describe())
+    assert "s" * 20 in s.secrets()
 
 
 def test_asr_dtype_is_validated(monkeypatch):

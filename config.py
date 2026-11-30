@@ -69,6 +69,8 @@ class Settings:
     dashboard_seed_demo: bool = False
     asr_model_id: str = DEFAULT_ASR_MODEL_ID
     asr_dtype: str = DEFAULT_ASR_DTYPE
+    asr_remote_url: str | None = None
+    asr_remote_token: str | None = field(default=None, repr=False)
     database_path: Path = PROJECT_ROOT / DEFAULT_DATABASE_PATH
     miniapp_public_url: str | None = None
     miniapp_host: str = DEFAULT_MINIAPP_HOST
@@ -79,7 +81,10 @@ class Settings:
 
     def secrets(self) -> list[str]:
         """Secret values that must be redacted from logs."""
-        return [s for s in (self.telegram_bot_token, self.hf_token, self.leyu_api_key, self.dashboard_password) if s]
+        return [s for s in (
+            self.telegram_bot_token, self.hf_token, self.leyu_api_key,
+            self.dashboard_password, self.asr_remote_token,
+        ) if s]
 
     def describe(self) -> dict[str, str]:
         """Human-readable summary that never reveals secret values."""
@@ -91,6 +96,8 @@ class Settings:
             "dashboard_seed_demo": str(self.dashboard_seed_demo).lower(),
             "asr_model_id": self.asr_model_id,
             "asr_dtype": self.asr_dtype,
+            "asr_remote_url": self.asr_remote_url or "<not set>",
+            "asr_remote_token": mask_secret(self.asr_remote_token),
             "database_path": str(self.database_path),
             "miniapp_public_url": self.miniapp_public_url or "<not set>",
             "miniapp_bind": f"{self.miniapp_host}:{self.miniapp_port}",
@@ -149,6 +156,15 @@ def load_settings(env_file: Path | None = None) -> Settings:
     if asr_dtype not in ("float32", "bfloat16"):
         raise ConfigError("ASR_DTYPE must be float32 or bfloat16")
 
+    asr_remote_url = _clean(os.getenv("ASR_REMOTE_URL"))
+    if asr_remote_url:
+        asr_remote_url = asr_remote_url.rstrip("/")
+    if asr_remote_url and not asr_remote_url.startswith("https://"):
+        raise ConfigError("ASR_REMOTE_URL must start with https://")
+    asr_remote_token = _clean(os.getenv("ASR_REMOTE_TOKEN"))
+    if asr_remote_url and not asr_remote_token:
+        raise ConfigError("ASR_REMOTE_TOKEN is required when ASR_REMOTE_URL is set")
+
     return Settings(
         telegram_bot_token=_clean(os.getenv("TELEGRAM_BOT_TOKEN")),
         hf_token=_clean(os.getenv("HF_TOKEN")),
@@ -157,6 +173,8 @@ def load_settings(env_file: Path | None = None) -> Settings:
         dashboard_seed_demo=(_clean(os.getenv("DASHBOARD_SEED_DEMO")) or "").lower() in ("1", "true", "yes", "on"),
         asr_model_id=_clean(os.getenv("ASR_MODEL_ID")) or DEFAULT_ASR_MODEL_ID,
         asr_dtype=asr_dtype,
+        asr_remote_url=asr_remote_url,
+        asr_remote_token=asr_remote_token,
         database_path=db_path,
         miniapp_public_url=public_url,
         miniapp_host=_clean(os.getenv("MINIAPP_HOST")) or ("0.0.0.0" if on_render else DEFAULT_MINIAPP_HOST),
