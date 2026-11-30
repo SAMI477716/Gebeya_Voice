@@ -12,6 +12,7 @@ from aiogram.types import BotCommand, ErrorEvent, MenuButtonWebApp, WebAppInfo
 
 from bot import browse, fallback, menu, sell, texts, voice
 from config import ConfigError, Settings, load_settings
+from db import seed
 from logging_config import setup_logging
 from miniapp.server import start_server
 from services.runtime import Runtime
@@ -70,12 +71,17 @@ async def configure_bot(bot: Bot, settings: Settings) -> None:
             text=MENU_BUTTON_TEXT, web_app=WebAppInfo(url=settings.miniapp_public_url)))
 
 
+def prepare_database(runtime: Runtime) -> None:
+    """Open the database and load the pilot crops and markets. Safe on every start."""
+    with runtime.db() as conn:
+        seed.seed_reference(conn)
+
+
 async def run(settings: Settings, with_miniapp: bool = True) -> None:
     if not settings.telegram_bot_token:
         raise ConfigError("TELEGRAM_BOT_TOKEN is not set. Add it to your .env file (see .env.example).")
     runtime = Runtime(settings)
-    with runtime.db():  # create the database and fail early if it cannot be opened
-        pass
+    prepare_database(runtime)
     bot = Bot(settings.telegram_bot_token)
     runner = await start_server(runtime) if with_miniapp else None
     try:

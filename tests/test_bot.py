@@ -4,7 +4,7 @@ from aiogram import Bot
 from asr.transcribe import ASRError
 from bot import texts
 from bot.callbacks import DraftAction
-from bot.main import build_dispatcher
+from bot.main import build_dispatcher, prepare_database
 from config import Settings
 from db import seed, store
 from services.runtime import Runtime
@@ -33,6 +33,14 @@ class Env:
         with self.runtime.db() as conn:
             crop_row, market_row = store.get_crop_by_key(conn, crop), store.get_market_by_key(conn, market)
             return store.search_listings(conn, crop_row.id, market_row.id)
+
+
+def test_startup_loads_the_crop_photos_reference(tmp_path):
+    runtime = Runtime(Settings(database_path=tmp_path / "fresh.db"))
+    prepare_database(runtime)
+    with runtime.db() as conn:
+        keys = {crop.key for crop in store.list_crops(conn)}
+    assert keys == {"teff", "maize", "onion", "coffee"}
 
 
 @pytest.fixture
